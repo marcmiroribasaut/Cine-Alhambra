@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+:root {
+  --cinema-bg: #09090b;
+  --cinema-surface: #111115;
+  --cinema-surface-elevated: #18181f;
+  --cinema-border: #272730;
+  --cinema-gold: #f59e0b;
+  --cinema-gold-soft: rgba(245, 158, 11, 0.15);
+}
+
+html,
+body {
+  background-color: var(--cinema-bg);
+  color: #f4f4f5;
+  color-scheme: dark;
+}
