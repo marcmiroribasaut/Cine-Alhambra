@@ -2,17 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Film, QrCode, Ticket } from "lucide-react";
+import { QrCode, Ticket } from "lucide-react";
 
 interface NavbarProps {
   cinemaName?: string;
-  cinemaLocation?: string;
 }
 
-export function Navbar({
-  cinemaName = "Cine Alhambra",
-  cinemaLocation = "La Garriga",
-}: NavbarProps) {
+export function Navbar({ cinemaName = "Cine Alhambra" }: NavbarProps) {
   const pathname = usePathname();
 
   const navItems = [
@@ -21,28 +17,22 @@ export function Navbar({
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur-md print:hidden">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-orange-500/20 bg-[#0c0908]/95 backdrop-blur-md print:hidden">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <Link href="/" className="group flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-400 transition-colors group-hover:border-amber-400/60 group-hover:bg-amber-500/20">
-            <Film className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-base font-semibold tracking-tight text-white">
-                {cinemaName}
-              </span>
-              <span className="hidden rounded-full border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-400 sm:inline-block">
-                {cinemaLocation}
-              </span>
-            </div>
-            <p className="text-xs text-zinc-400">
-              Sala Única · 253 butacas + 4 PMR
-            </p>
-          </div>
+          <img
+            src="/images/alhambra-emblem.jpg"
+            alt={`${cinemaName} emblema`}
+            className="h-10 w-10 rounded-xl border border-orange-500/40 object-cover shadow-md transition-transform group-hover:scale-105"
+          />
+          <img
+            src="/images/alhambra-logo.png"
+            alt="Cine Alhambra · La Garriga - Des de 1913"
+            className="h-8 w-auto object-contain brightness-0 invert sm:h-9"
+          />
         </Link>
 
-        <nav className="flex items-center gap-1.5 sm:gap-2">
+        <nav className="flex items-center gap-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive =
@@ -54,10 +44,10 @@ export function Navbar({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm ${
+                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
                   isActive
-                    ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30"
-                    : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                    ? "bg-[#ff4d00] text-white shadow-[0_0_18px_rgba(255,77,0,0.35)]"
+                    : "text-stone-200 hover:bg-orange-500/15 hover:text-orange-300"
                 }`}
               >
                 <Icon className="h-4 w-4" />

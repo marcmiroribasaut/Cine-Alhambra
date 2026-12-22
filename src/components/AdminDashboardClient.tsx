@@ -23,6 +23,7 @@ import {
   Ticket,
   Trash2,
   TrendingUp,
+  Wand2,
   X,
   XCircle,
 } from "lucide-react";
@@ -208,6 +209,7 @@ export function AdminDashboardClient() {
   const [movieCast, setMovieCast] = useState("");
   const [moviePosterUrl, setMoviePosterUrl] = useState("");
   const [movieSynopsis, setMovieSynopsis] = useState("");
+  const [isAutofilling, setIsAutofilling] = useState(false);
 
   // Edición de precio de producto en barra
   const [productPriceEdits, setProductPriceEdits] = useState<Record<string, string>>({});
@@ -479,6 +481,55 @@ export function AdminDashboardClient() {
     await loadAllData(bookingSearch);
   };
 
+  const handleAutofillMovie = async () => {
+    const query = movieTitle.trim();
+    if (!query || query.length < 2) {
+      showMessage(
+        "err",
+        "Escribe primero el título de la película para autocompletar su ficha."
+      );
+      return;
+    }
+
+    setBannerMessage(null);
+    setIsAutofilling(true);
+    try {
+      const res = await fetch("/api/movies/autofill", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: query }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showMessage(
+          "err",
+          data.error ?? "No se pudo autocompletar. Puedes rellenar los campos a mano."
+        );
+        return;
+      }
+
+      const s = data.suggestion;
+      if (s.title) setMovieTitle(s.title);
+      if (s.originalTitle) setMovieOriginalTitle(s.originalTitle);
+      if (s.director) setMovieDirector(s.director);
+      if (s.cast) setMovieCast(s.cast);
+      if (s.durationMinutes) setMovieDuration(String(s.durationMinutes));
+      if (s.genre) setMovieGenre(s.genre);
+      if (s.rating) setMovieRating(s.rating);
+      if (s.synopsis) setMovieSynopsis(s.synopsis);
+      if (s.posterUrl) setMoviePosterUrl(s.posterUrl);
+
+      showMessage(
+        "ok",
+        `Ficha autocompletada (${data.source}). Revisa o ajusta cualquier campo antes de guardar.`
+      );
+    } catch {
+      showMessage("err", "Error de red al buscar datos de la película.");
+    } finally {
+      setIsAutofilling(false);
+    }
+  };
+
   const handleToggleMovieActive = async (movie: AdminMovie) => {
     const res = await fetch(`/api/movies/${movie.id}`, {
       method: "PATCH",
@@ -688,8 +739,8 @@ export function AdminDashboardClient() {
                   onClick={() => setTab(item.id)}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
                     tab === item.id
-                      ? "bg-amber-500 text-zinc-950 font-semibold"
-                      : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                      ? "bg-[#ff4d00] text-white font-bold shadow-sm"
+                      : "text-stone-300 hover:bg-stone-900 hover:text-white"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -1079,10 +1130,10 @@ export function AdminDashboardClient() {
 
       {/* TAB 3: CARTELERA (CREAR Y EDITAR PELÍCULAS) */}
       {tab === "MOVIES" && (
-        <div className="grid gap-6 lg:grid-cols-[400px_1fr]">
+        <div className="grid gap-6 lg:grid-cols-[420px_1fr]">
           <form
             onSubmit={handleSaveMovie}
-            className="h-fit space-y-3.5 rounded-2xl border border-zinc-800 bg-[#111115] p-5"
+            className="h-fit space-y-3.5 rounded-2xl border border-orange-500/20 bg-[#16100d] p-5"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-white">
@@ -1094,7 +1145,7 @@ export function AdminDashboardClient() {
                 <button
                   type="button"
                   onClick={resetMovieForm}
-                  className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-white"
+                  className="inline-flex items-center gap-1 text-xs text-stone-400 hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
                   Cancelar
@@ -1102,20 +1153,43 @@ export function AdminDashboardClient() {
               )}
             </div>
 
-            <input
-              type="text"
-              required
-              value={movieTitle}
-              onChange={(e) => setMovieTitle(e.target.value)}
-              placeholder="Título de la película"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
-            />
+            <div className="space-y-1.5">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  required
+                  value={movieTitle}
+                  onChange={(e) => setMovieTitle(e.target.value)}
+                  placeholder="Título (ej. Oppenheimer, Del revés 2...)"
+                  className="min-w-0 flex-1 rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={isAutofilling}
+                  onClick={handleAutofillMovie}
+                  title="Rellenar director, duración, reparto, sinopsis y póster automáticamente"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-orange-500/50 bg-[#ff4d00]/20 px-3 py-2 text-xs font-semibold text-orange-200 transition-colors hover:bg-[#ff4d00] hover:text-white disabled:opacity-50"
+                >
+                  {isAutofilling ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Wand2 className="h-3.5 w-3.5" />
+                  )}
+                  Autocompletar
+                </button>
+              </div>
+              <p className="text-[11px] text-stone-400">
+                Escribe un título y pulsa <strong>Autocompletar</strong> para
+                rellenar la ficha automáticamente (o edita cualquier campo).
+              </p>
+            </div>
+
             <input
               type="text"
               value={movieOriginalTitle}
               onChange={(e) => setMovieOriginalTitle(e.target.value)}
               placeholder="Título original / año (opcional)"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
             />
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -1124,7 +1198,7 @@ export function AdminDashboardClient() {
                 value={movieGenre}
                 onChange={(e) => setMovieGenre(e.target.value)}
                 placeholder="Género"
-                className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                className="rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
               <input
                 type="number"
@@ -1133,7 +1207,7 @@ export function AdminDashboardClient() {
                 value={movieDuration}
                 onChange={(e) => setMovieDuration(e.target.value)}
                 placeholder="Minutos"
-                className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                className="rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -1143,7 +1217,7 @@ export function AdminDashboardClient() {
                 value={movieRating}
                 onChange={(e) => setMovieRating(e.target.value)}
                 placeholder="Calificación (TP, +12)"
-                className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                className="rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
               <input
                 type="text"
@@ -1151,7 +1225,7 @@ export function AdminDashboardClient() {
                 value={movieDirector}
                 onChange={(e) => setMovieDirector(e.target.value)}
                 placeholder="Director/a"
-                className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                className="rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
             </div>
             <input
@@ -1159,26 +1233,35 @@ export function AdminDashboardClient() {
               value={movieCast}
               onChange={(e) => setMovieCast(e.target.value)}
               placeholder="Reparto principal"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
             />
-            <input
-              type="url"
-              value={moviePosterUrl}
-              onChange={(e) => setMoviePosterUrl(e.target.value)}
-              placeholder="URL del póster (https://...)"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
-            />
+            <div className="flex items-center gap-3">
+              <input
+                type="url"
+                value={moviePosterUrl}
+                onChange={(e) => setMoviePosterUrl(e.target.value)}
+                placeholder="URL del póster (https://...)"
+                className="min-w-0 flex-1 rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
+              />
+              {moviePosterUrl && (
+                <img
+                  src={moviePosterUrl}
+                  alt="Vista previa póster"
+                  className="h-12 w-9 shrink-0 rounded border border-stone-700 object-cover"
+                />
+              )}
+            </div>
             <textarea
               required
               rows={3}
               value={movieSynopsis}
               onChange={(e) => setMovieSynopsis(e.target.value)}
               placeholder="Sinopsis..."
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
             />
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff4d00] px-4 py-2.5 text-sm font-bold text-white hover:bg-orange-500"
             >
               {editingMovieId ? (
                 <>

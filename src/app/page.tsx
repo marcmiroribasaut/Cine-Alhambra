@@ -99,11 +99,8 @@ export default async function HomePage() {
   }));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090b]">
-      <Navbar
-        cinemaName={settings.cinemaName}
-        cinemaLocation={settings.cinemaLocation}
-      />
+    <div className="flex min-h-screen flex-col bg-[#0c0908]">
+      <Navbar cinemaName={settings.cinemaName} />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:py-10">
         <BillboardClient movies={billboardMovies} settings={settings} />
       </main>

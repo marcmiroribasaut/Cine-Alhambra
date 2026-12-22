@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Film, Loader2, Lock } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Loader2, Lock } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -39,16 +39,18 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#09090b] px-4">
-      <div className="w-full max-w-md space-y-6 rounded-3xl border border-zinc-800 bg-[#111115] p-6 shadow-2xl sm:p-8">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#0c0908] px-4">
+      <div className="w-full max-w-md space-y-6 rounded-3xl border border-orange-500/25 bg-[#16100d] p-6 shadow-2xl sm:p-8">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
-              <Film className="h-5 w-5" />
-            </div>
+            <img
+              src="/images/alhambra-emblem.jpg"
+              alt="Cine Alhambra"
+              className="h-11 w-11 rounded-xl border border-orange-500/40 object-cover"
+            />
             <div>
-              <p className="text-sm font-semibold text-white">Cine Alhambra</p>
-              <p className="text-xs text-zinc-400">La Garriga · Administración</p>
+              <p className="text-sm font-bold text-white">Cine Alhambra</p>
+              <p className="text-xs text-stone-400">La Garriga · Administración</p>
             </div>
           </div>
 
@@ -100,7 +102,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-400 disabled:opacity-40"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff4d00] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-orange-500 disabled:opacity-40"
           >
             {isLoading ? (
               <>

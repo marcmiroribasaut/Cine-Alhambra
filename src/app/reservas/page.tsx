@@ -19,11 +19,11 @@ export default function BookingLookupPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090b]">
+    <div className="flex min-h-screen flex-col bg-[#0c0908]">
       <Navbar />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-16 sm:px-6">
-        <div className="rounded-3xl border border-zinc-800 bg-[#111115] p-6 sm:p-8">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
+        <div className="rounded-3xl border border-orange-500/25 bg-[#16100d] p-6 sm:p-8">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-orange-500/35 bg-[#ff4d00]/15 text-orange-400">
             <QrCode className="h-6 w-6" />
           </div>
 
@@ -52,7 +52,7 @@ export default function BookingLookupPage() {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-400"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff4d00] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-orange-500"
             >
               <Ticket className="h-4 w-4" />
               Ver Entrada Digital

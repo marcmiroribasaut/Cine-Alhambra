@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --cinema-bg: #09090b;
-  --cinema-surface: #111115;
-  --cinema-surface-elevated: #18181f;
-  --cinema-border: #272730;
-  --cinema-gold: #f59e0b;
-  --cinema-gold-soft: rgba(245, 158, 11, 0.15);
+  --cinema-bg: #0c0908;
+  --cinema-surface: #16100d;
+  --cinema-surface-elevated: #201713;
+  --cinema-border: #2e211b;
+  --cinema-orange: #ff4d00;
+  --cinema-orange-soft: rgba(255, 77, 0, 0.16);
 }
 
 html,
 body {
   background-color: var(--cinema-bg);
-  color: #f4f4f5;
+  color: #faf7f5;
   color-scheme: dark;
 }

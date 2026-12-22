@@ -52,7 +52,7 @@ export default async function BookingTicketPage(props: {
   }).format(booking.session.startsAt);
 
   return (
-    <div className="min-h-screen bg-[#09090b] print:bg-white print:text-black">
+    <div className="min-h-screen bg-[#0c0908] print:bg-white print:text-black">
       <Navbar />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -66,13 +66,13 @@ export default async function BookingTicketPage(props: {
           <TicketPrintButton />
         </div>
 
-        <article className="overflow-hidden rounded-3xl border border-zinc-800 bg-[#111115] shadow-2xl print:border-zinc-300 print:bg-white print:text-black print:shadow-none">
+        <article className="overflow-hidden rounded-3xl border border-orange-500/25 bg-[#16100d] shadow-2xl print:border-zinc-300 print:bg-white print:text-black print:shadow-none">
           {/* Cabecera del ticket */}
-          <div className="flex flex-col justify-between gap-4 border-b border-dashed border-zinc-800 bg-gradient-to-r from-amber-500/15 via-zinc-900 to-zinc-900 p-6 sm:flex-row sm:items-center print:border-zinc-300 print:bg-zinc-100">
+          <div className="flex flex-col justify-between gap-4 border-b border-dashed border-stone-700 bg-gradient-to-r from-[#ff4d00]/20 via-[#1b120e] to-[#16100d] p-6 sm:flex-row sm:items-center print:border-zinc-300 print:bg-zinc-100">
             <div>
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-amber-400 print:text-amber-700">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-orange-300 print:text-orange-700">
                 <Film className="h-4 w-4" />
-                Cine Alhambra · La Garriga · Sala Única
+                Cine Alhambra · La Garriga
               </div>
               <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white print:text-black">
                 {booking.session.movie.title}

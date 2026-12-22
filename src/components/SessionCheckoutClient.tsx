@@ -357,38 +357,40 @@ export function SessionCheckoutClient({
   return (
     <div className="space-y-6">
       {/* Cabecera de sesión */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800 bg-[#111115] p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-orange-500/25 bg-[#16100d] p-5 sm:flex-row sm:items-center">
         <div className="flex items-start gap-4">
           <Link
             href="/"
-            className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+            className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stone-800 bg-[#0c0908] text-stone-300 transition-colors hover:border-orange-500/50 hover:text-white"
             title="Volver a la cartelera"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-stone-400">
               <span className="capitalize">{formattedSessionDate}</span>
               <span>·</span>
-              <span className="rounded bg-zinc-800 px-2 py-0.5 text-zinc-200">
+              <span className="rounded bg-stone-800 px-2 py-0.5 text-stone-200">
                 {initialSession.format}
               </span>
               <span
-                className={`rounded px-2 py-0.5 font-medium ${
+                className={`rounded px-2 py-0.5 font-semibold ${
                   initialSession.tariffType === "SPECTATOR_DAY"
-                    ? "bg-emerald-500/15 text-emerald-300"
-                    : "bg-amber-500/15 text-amber-300"
+                    ? "bg-emerald-500/20 text-emerald-300"
+                    : initialSession.tariffType === "SPECIAL"
+                      ? "bg-purple-500/20 text-purple-200"
+                      : "bg-orange-500/20 text-orange-300"
                 }`}
               >
                 {TARIFF_LABELS[initialSession.tariffType]} (
                 {formatCentsEUR(initialSession.priceCents)})
               </span>
             </div>
-            <h1 className="mt-1 text-xl font-semibold text-white sm:text-2xl">
+            <h1 className="mt-1 text-xl font-bold text-white sm:text-2xl">
               {initialSession.movie.title}
             </h1>
             {initialSession.notes && (
-              <p className="mt-1 text-xs text-amber-300/80">
+              <p className="mt-1 text-xs text-orange-300/90">
                 {initialSession.notes}
               </p>
             )}
@@ -397,13 +399,13 @@ export function SessionCheckoutClient({
 
         {/* Cuenta atrás visible 5:00 cuando hay bloqueo activo */}
         {lockExpiresAt && secondsLeft > 0 ? (
-          <div className="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5">
-            <Lock className="h-4 w-4 animate-pulse text-amber-400" />
+          <div className="flex items-center gap-3 rounded-xl border border-orange-500/45 bg-[#ff4d00]/15 px-4 py-2.5">
+            <Lock className="h-4 w-4 animate-pulse text-orange-400" />
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-amber-300/80">
+              <p className="text-[11px] uppercase tracking-wider text-orange-200/80">
                 Butacas bloqueadas para ti
               </p>
-              <p className="font-mono text-lg font-bold text-amber-300">
+              <p className="font-mono text-lg font-bold text-orange-300">
                 {formatCountdown(secondsLeft)}
               </p>
             </div>
@@ -413,7 +415,7 @@ export function SessionCheckoutClient({
             type="button"
             onClick={() => refreshSessionState()}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white sm:self-center"
+            className="inline-flex items-center gap-2 self-start rounded-xl border border-stone-800 bg-[#0c0908] px-3.5 py-2 text-xs font-medium text-stone-300 transition-colors hover:border-orange-500/40 hover:text-white sm:self-center"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -424,7 +426,7 @@ export function SessionCheckoutClient({
       </div>
 
       {/* Indicador de pasos */}
-      <div className="grid grid-cols-3 gap-2 rounded-2xl border border-zinc-800 bg-zinc-950/60 p-2">
+      <div className="grid grid-cols-3 gap-2 rounded-2xl border border-stone-800 bg-[#16100d] p-2">
         {[
           { id: "SEATS", label: "1. Butacas", icon: Ticket },
           { id: "BAR", label: "2. Bar / Ambigú", icon: Coffee },
@@ -437,8 +439,8 @@ export function SessionCheckoutClient({
               key={item.id}
               className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium sm:text-sm ${
                 isCurrent
-                  ? "bg-amber-500 text-zinc-950 font-semibold"
-                  : "text-zinc-400"
+                  ? "bg-[#ff4d00] text-white font-bold shadow-sm"
+                  : "text-stone-400"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -483,21 +485,21 @@ export function SessionCheckoutClient({
           )}
 
           {step === "BAR" && (
-            <div className="space-y-4 rounded-2xl border border-zinc-800 bg-[#111115] p-5 sm:p-6">
-              <div className="flex flex-col justify-between gap-2 border-b border-zinc-800 pb-4 sm:flex-row sm:items-center">
+            <div className="space-y-4 rounded-2xl border border-orange-500/20 bg-[#16100d] p-5 sm:p-6">
+              <div className="flex flex-col justify-between gap-2 border-b border-stone-800 pb-4 sm:flex-row sm:items-center">
                 <div>
                   <h2 className="text-lg font-semibold text-white">
-                    Bar / Ambigú (Opcional · Productos individuales)
+                    Bar / Ambigú (Opcional)
                   </h2>
-                  <p className="text-xs text-zinc-400">
-                    Recoge tu pedido directamente en barra presentando tu QR antes
-                    de entrar a sala. Control de stock en tiempo real.
+                  <p className="text-xs text-stone-400">
+                    Recoge tu pedido en barra presentando tu entrada antes de
+                    entrar en la sala.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleReleaseLocksAndBackToSeats}
-                  className="text-xs font-medium text-amber-400 hover:underline"
+                  className="text-xs font-semibold text-orange-400 hover:underline"
                 >
                   Cambiar butacas
                 </button>
@@ -513,13 +515,13 @@ export function SessionCheckoutClient({
                       key={product.id}
                       className={`flex flex-col justify-between rounded-xl border p-4 transition-colors ${
                         qty > 0
-                          ? "border-amber-500/50 bg-amber-500/5"
-                          : "border-zinc-800 bg-zinc-950/70"
+                          ? "border-orange-500/60 bg-[#ff4d00]/10"
+                          : "border-stone-800 bg-[#0c0908]/80"
                       }`}
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <span className="rounded bg-zinc-800 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-300">
+                          <span className="rounded bg-stone-800 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-stone-300">
                             {CATEGORY_LABELS[product.category]}
                           </span>
                           <span
@@ -527,24 +529,24 @@ export function SessionCheckoutClient({
                               outOfStock
                                 ? "text-rose-400"
                                 : product.stock <= 10
-                                  ? "text-amber-300"
-                                  : "text-zinc-400"
+                                  ? "text-orange-300"
+                                  : "text-stone-400"
                             }`}
                           >
-                            {outOfStock ? "Agotado" : `Stock: ${product.stock}`}
+                            {outOfStock ? "Agotado" : `Disponibles: ${product.stock}`}
                           </span>
                         </div>
 
-                        <h3 className="mt-2 font-medium text-white">
+                        <h3 className="mt-2 font-semibold text-white">
                           {product.name}
                         </h3>
-                        <p className="mt-1 text-xs text-zinc-400">
+                        <p className="mt-1 text-xs text-stone-400">
                           {product.description}
                         </p>
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-zinc-800/70 pt-3">
-                        <span className="font-mono text-base font-semibold text-amber-300">
+                      <div className="mt-4 flex items-center justify-between border-t border-stone-800/80 pt-3">
+                        <span className="font-mono text-base font-bold text-orange-300">
                           {formatCentsEUR(product.priceCents)}
                         </span>
 
@@ -553,19 +555,19 @@ export function SessionCheckoutClient({
                             type="button"
                             disabled={qty <= 0}
                             onClick={() => updateProductQty(product, -1)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-200 transition-colors hover:bg-zinc-800 disabled:opacity-35"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-700 bg-stone-900 text-stone-200 transition-colors hover:bg-stone-800 disabled:opacity-35"
                             aria-label={`Quitar ${product.name}`}
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="w-6 text-center font-mono text-sm font-semibold text-white">
+                          <span className="w-6 text-center font-mono text-sm font-bold text-white">
                             {qty}
                           </span>
                           <button
                             type="button"
                             disabled={outOfStock || qty >= product.stock}
                             onClick={() => updateProductQty(product, 1)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-200 transition-colors hover:bg-zinc-800 disabled:opacity-35"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-700 bg-stone-900 text-stone-200 transition-colors hover:bg-stone-800 disabled:opacity-35"
                             aria-label={`Añadir ${product.name}`}
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -583,14 +585,14 @@ export function SessionCheckoutClient({
             <form
               id="checkout-form"
               onSubmit={handleConfirmBooking}
-              className="space-y-5 rounded-2xl border border-zinc-800 bg-[#111115] p-5 sm:p-6"
+              className="space-y-5 rounded-2xl border border-orange-500/20 bg-[#16100d] p-5 sm:p-6"
             >
-              <div className="flex flex-col justify-between gap-2 border-b border-zinc-800 pb-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-2 border-b border-stone-800 pb-4 sm:flex-row sm:items-center">
                 <div>
                   <h2 className="text-lg font-semibold text-white">
                     Datos del Espectador y Pago
                   </h2>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-stone-400">
                     Completa la reserva antes de que finalice la cuenta atrás de
                     5 minutos.
                   </p>
@@ -598,7 +600,7 @@ export function SessionCheckoutClient({
                 <button
                   type="button"
                   onClick={() => setStep("BAR")}
-                  className="text-xs font-medium text-amber-400 hover:underline"
+                  className="text-xs font-semibold text-orange-400 hover:underline"
                 >
                   Volver al Bar
                 </button>
@@ -606,7 +608,7 @@ export function SessionCheckoutClient({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                  <label className="mb-1.5 block text-xs font-medium text-stone-300">
                     Nombre completo *
                   </label>
                   <input
@@ -614,13 +616,13 @@ export function SessionCheckoutClient({
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Ej. Marc Vila Soler"
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-amber-500 focus:outline-none"
+                    placeholder="Ej. Marc Miró"
+                    className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-4 py-2.5 text-sm text-white placeholder:text-stone-600 focus:border-orange-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                  <label className="mb-1.5 block text-xs font-medium text-stone-300">
                     Correo electrónico * (para entrada QR)
                   </label>
                   <input
@@ -629,12 +631,12 @@ export function SessionCheckoutClient({
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder="tu@email.com"
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-4 py-2.5 text-sm text-white placeholder:text-stone-600 focus:border-orange-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                  <label className="mb-1.5 block text-xs font-medium text-stone-300">
                     Teléfono (opcional)
                   </label>
                   <input
@@ -642,14 +644,14 @@ export function SessionCheckoutClient({
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="600 000 000"
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-4 py-2.5 text-sm text-white placeholder:text-stone-600 focus:border-orange-500 focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="space-y-3 border-t border-zinc-800 pt-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                  Método de pago (Pasarela simulada de demostración)
+              <div className="space-y-3 border-t border-stone-800 pt-4">
+                <p className="text-xs font-medium uppercase tracking-wider text-stone-400">
+                  Método de pago
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[
@@ -670,14 +672,14 @@ export function SessionCheckoutClient({
                       onClick={() => setPaymentMethod(method.id)}
                       className={`rounded-xl border p-3.5 text-left transition-colors ${
                         paymentMethod === method.id
-                          ? "border-amber-500 bg-amber-500/10"
-                          : "border-zinc-800 bg-zinc-950 hover:border-zinc-700"
+                          ? "border-[#ff4d00] bg-[#ff4d00]/15"
+                          : "border-stone-800 bg-[#0c0908] hover:border-stone-700"
                       }`}
                     >
                       <p className="text-sm font-medium text-white">
                         {method.title}
                       </p>
-                      <p className="mt-0.5 text-xs text-zinc-400">
+                      <p className="mt-0.5 text-xs text-stone-400">
                         {method.desc}
                       </p>
                     </button>
@@ -689,28 +691,27 @@ export function SessionCheckoutClient({
         </div>
 
         {/* Resumen lateral sticky */}
-        <aside className="h-fit space-y-4 rounded-2xl border border-zinc-800 bg-[#111115] p-5 lg:sticky lg:top-24">
-          <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <aside className="h-fit space-y-4 rounded-2xl border border-orange-500/20 bg-[#16100d] p-5 lg:sticky lg:top-24">
+          <div className="flex items-center justify-between border-b border-stone-800 pb-3">
             <h2 className="text-base font-semibold text-white">
               Resumen de Compra
             </h2>
-            <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
-              <Clock className="h-3.5 w-3.5 text-amber-400" />
+            <span className="inline-flex items-center gap-1 text-xs text-stone-400">
+              <Clock className="h-3.5 w-3.5 text-[#ff4d00]" />
               {initialSession.movie.durationMinutes} min
             </span>
           </div>
 
-          {/* Localidades */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
+            <div className="flex items-center justify-between text-xs text-stone-400">
               <span>Localidades ({selectedSeats.length})</span>
-              <span className="font-mono text-zinc-200">
+              <span className="font-mono text-stone-200">
                 {formatCentsEUR(ticketsSubtotalCents)}
               </span>
             </div>
 
             {selectedSeats.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-zinc-800 p-3 text-center text-xs text-zinc-500">
+              <p className="rounded-xl border border-dashed border-stone-800 p-3 text-center text-xs text-stone-500">
                 Haz clic en las butacas disponibles del plano para añadirlas.
               </p>
             ) : (
@@ -718,10 +719,10 @@ export function SessionCheckoutClient({
                 {selectedSeats.map((seat) => (
                   <span
                     key={seat.id}
-                    className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-mono text-xs font-medium ${
+                    className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-mono text-xs font-semibold ${
                       seat.type === "PMR"
                         ? "border border-sky-500/40 bg-sky-950/60 text-sky-200"
-                        : "border border-amber-500/40 bg-amber-500/15 text-amber-200"
+                        : "border border-orange-500/50 bg-[#ff4d00]/20 text-orange-200"
                     }`}
                   >
                     {seat.type === "PMR" && (
@@ -734,31 +735,30 @@ export function SessionCheckoutClient({
             )}
           </div>
 
-          {/* Productos del bar */}
-          <div className="space-y-2 border-t border-zinc-800 pt-3">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
+          <div className="space-y-2 border-t border-stone-800 pt-3">
+            <div className="flex items-center justify-between text-xs text-stone-400">
               <span className="inline-flex items-center gap-1">
                 <ShoppingBag className="h-3.5 w-3.5" />
                 Bar / Ambigú
               </span>
-              <span className="font-mono text-zinc-200">
+              <span className="font-mono text-stone-200">
                 {formatCentsEUR(barSubtotalCents)}
               </span>
             </div>
 
             {barItemsList.length === 0 ? (
-              <p className="text-xs text-zinc-500">Sin artículos de bar</p>
+              <p className="text-xs text-stone-500">Sin artículos de bar</p>
             ) : (
               <ul className="space-y-1.5 text-xs">
                 {barItemsList.map((item) => (
                   <li
                     key={item.product.id}
-                    className="flex items-center justify-between text-zinc-300"
+                    className="flex items-center justify-between text-stone-200"
                   >
                     <span>
                       {item.quantity}× {item.product.name}
                     </span>
-                    <span className="font-mono text-zinc-400">
+                    <span className="font-mono text-stone-400">
                       {formatCentsEUR(item.subtotalCents)}
                     </span>
                   </li>
@@ -767,28 +767,26 @@ export function SessionCheckoutClient({
             )}
           </div>
 
-          {/* Total */}
-          <div className="border-t border-zinc-800 pt-4">
+          <div className="border-t border-stone-800 pt-4">
             <div className="flex items-baseline justify-between">
-              <span className="text-sm font-medium text-zinc-300">Total</span>
-              <span className="font-mono text-2xl font-bold text-amber-400">
+              <span className="text-sm font-medium text-stone-300">Total</span>
+              <span className="font-mono text-2xl font-bold text-orange-400">
                 {formatCentsEUR(totalCents)}
               </span>
             </div>
           </div>
 
-          {/* CTA según paso */}
           {step === "SEATS" && (
             <button
               type="button"
               disabled={selectedSeatIds.length === 0 || isLocking}
               onClick={handleLockSeatsAndContinue}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff4d00] px-4 py-3 text-sm font-bold text-white shadow-[0_6px_20px_rgba(255,77,0,0.35)] transition-colors hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isLocking ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Bloqueando localidades...
+                  Reservando localidades...
                 </>
               ) : (
                 <>
@@ -804,7 +802,7 @@ export function SessionCheckoutClient({
               <button
                 type="button"
                 onClick={() => setStep("CHECKOUT")}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-400"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff4d00] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-orange-500"
               >
                 Ir al Pago
                 <ArrowRight className="h-4 w-4" />
@@ -812,7 +810,7 @@ export function SessionCheckoutClient({
               <button
                 type="button"
                 onClick={handleReleaseLocksAndBackToSeats}
-                className="w-full rounded-xl border border-zinc-800 px-4 py-2 text-xs font-medium text-zinc-400 transition-colors hover:border-zinc-700 hover:text-white"
+                className="w-full rounded-xl border border-stone-800 px-4 py-2 text-xs font-medium text-stone-400 transition-colors hover:border-stone-700 hover:text-white"
               >
                 Modificar butacas
               </button>
@@ -824,7 +822,7 @@ export function SessionCheckoutClient({
               type="submit"
               form="checkout-form"
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-zinc-950 transition-colors hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isSubmitting ? (
                 <>
@@ -840,9 +838,9 @@ export function SessionCheckoutClient({
             </button>
           )}
 
-          <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
-            <Sparkles className="h-3 w-3 text-amber-400/70" />
-            Reserva protegida con bloqueo transaccional SQLite
+          <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-stone-500">
+            <Sparkles className="h-3 w-3 shrink-0 text-[#ff4d00]" />
+            Tus butacas quedan apartadas 5 minutos durante la compra
           </p>
         </aside>
       </div>
