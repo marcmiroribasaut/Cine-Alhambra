@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071A2F"/>
+      <stop offset="60%" stop-color="#0A101D"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <radialGradient id="sonar" cx="0.5" cy="0.38" r="0.5">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg2)"/>
+  <circle cx="200" cy="220" r="180" fill="url(#sonar)"/>
+  <circle cx="200" cy="220" r="46" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.7"/>
+  <circle cx="200" cy="220" r="92" stroke="#38BDF8" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="6 6"/>
+  <circle cx="200" cy="220" r="138" stroke="#0EA5E9" stroke-width="1" stroke-opacity="0.28"/>
+  <line x1="200" y1="220" x2="310" y2="140" stroke="#7DD3FC" stroke-width="2" stroke-opacity="0.8"/>
+  <rect x="28" y="28" width="344" height="544" rx="12" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="1.5"/>
+  <text x="44" y="420" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="4">DENIS MOREAU</text>
+  <text x="44" y="462" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="30" font-weight="700">HORIZONTE</text>
+  <text x="44" y="498" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="30" font-weight="700">DE COBALTO</text>
+  <text x="44" y="540" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13">CIENCIA FICCIÓN · THRILLER</text>
+</svg>

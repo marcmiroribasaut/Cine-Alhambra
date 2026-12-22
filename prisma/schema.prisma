@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum TariffType {
+  GENERAL
+  SPECTATOR_DAY
+  SPECIAL
+}
+
+enum SessionKind {
+  REGULAR
+  EXTRAORDINARY
+  MATINEE
+  LATE_NIGHT
+}
+
+enum SeatBlock {
+  LEFT
+  RIGHT
+}
+
+enum SeatZone {
+  LEFT_MAIN
+  LEFT_REAR
+  RIGHT_FRONT
+  RIGHT_PMR_AISLE
+  RIGHT_REAR
+}
+
+enum SeatType {
+  STANDARD
+  PMR
+}
+
+enum ProductCategory {
+  POPCORN
+  DRINK
+  CANDY
+  SNACK
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum PaymentChannel {
+  ONLINE
+  BOX_OFFICE
+}
+
+enum BookingItemType {
+  TICKET
+  PRODUCT
+}
+
+model Movie {
+  id              String    @id @default(cuid())
+  title           String
+  slug            String    @unique
+  originalTitle   String?
+  synopsis        String
+  durationMinutes Int
+  genre           String
+  rating          String
+  director        String
+  cast            String
+  posterUrl       String
+  backdropUrl     String?
+  releaseDate     DateTime
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions        Session[]
+
+  @@index([isActive])
+}
+
+model Session {
+  id          String        @id @default(cuid())
+  movieId     String
+  startsAt    DateTime
+  endsAt      DateTime
+  tariffType  TariffType    @default(GENERAL)
+  priceCents  Int
+  sessionKind SessionKind   @default(REGULAR)
+  format      String        @default("2D VOSE")
+  isActive    Boolean       @default(true)
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  movie        Movie         @relation(fields: [movieId], references: [id], onDelete: Restrict)
+  seatLocks    SeatLock[]
+  bookings     Booking[]
+  bookingItems BookingItem[]
+
+  @@index([startsAt, isActive])
+  @@index([movieId])
+}
+
+model Seat {
+  id              String        @id @default(cuid())
+  code            String        @unique
+  rowLabel        String
+  rowIndex        Int
+  seatNumber      Int
+  block           SeatBlock
+  zone            SeatZone
+  gridRow         Int
+  gridCol         Int
+  type            SeatType      @default(STANDARD)
+  isAisleAdjacent Boolean       @default(false)
+  sortOrder       Int           @unique
+
+  seatLocks       SeatLock[]
+  bookingItems    BookingItem[]
+
+  @@unique([rowLabel, seatNumber])
+  @@unique([gridRow, gridCol])
+  @@index([rowIndex, seatNumber])
+}
+
+model SeatLock {
+  id        String   @id @default(cuid())
+  sessionId String
+  seatId    String
+  lockToken String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  seat      Seat     @relation(fields: [seatId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, seatId])
+  @@index([expiresAt])
+  @@index([lockToken])
+}
+
+model Product {
+  id          String          @id @default(cuid())
+  name        String
+  slug        String          @unique
+  category    ProductCategory
+  description String
+  priceCents  Int
+  stock       Int             @default(0)
+  imageUrl    String?
+  isAvailable Boolean         @default(true)
+  sortOrder   Int             @default(0)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  bookingItems BookingItem[]
+
+  @@index([isAvailable, sortOrder])
+}
+
+model Booking {
+  id                   String        @id @default(cuid())
+  bookingCode          String        @unique
+  sessionId            String
+  customerName         String
+  customerEmail        String
+  customerPhone        String?
+  status               BookingStatus  @default(CONFIRMED)
+  paymentChannel       PaymentChannel @default(ONLINE)
+  checkedInAt          DateTime?
+  ticketsSubtotalCents Int
+  barSubtotalCents     Int           @default(0)
+  totalCents           Int
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  session              Session       @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  items                BookingItem[]
+
+  @@index([sessionId, status])
+  @@index([customerEmail])
+}
+
+model BookingItem {
+  id              String          @id @default(cuid())
+  bookingId       String
+  sessionId       String
+  itemType        BookingItemType
+  seatId          String?
+  productId       String?
+  label           String
+  quantity        Int             @default(1)
+  unitPriceCents  Int
+  totalPriceCents Int
+  createdAt       DateTime        @default(now())
+
+  booking         Booking         @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  session         Session         @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  seat            Seat?           @relation(fields: [seatId], references: [id], onDelete: Restrict)
+  product         Product?        @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([sessionId, seatId])
+  @@index([bookingId])
+  @@index([productId])
+}
+
+model CinemaSettings {
+  id                     String   @id @default("default")
+  cinemaName             String   @default("Cine Alhambra")
+  cinemaLocation         String   @default("La Garriga")
+  generalPriceCents      Int      @default(800)
+  spectatorDayPriceCents Int      @default(500)
+  specialPriceCents      Int      @default(1000)
+  spectatorDayOfWeek     Int      @default(1)
+  updatedAt              DateTime @updatedAt
+}

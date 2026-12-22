@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="400" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#221026"/>
+      <stop offset="55%" stop-color="#110E18"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <radialGradient id="glow3" cx="0.5" cy="0.34" r="0.48">
+      <stop offset="0%" stop-color="#FB7185" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#FB7185" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg3)"/>
+  <circle cx="200" cy="200" r="170" fill="url(#glow3)"/>
+  <circle cx="200" cy="175" r="54" fill="#FDE68A" fill-opacity="0.16" stroke="#FDA4AF" stroke-width="2" stroke-opacity="0.6"/>
+  <path d="M70 330 Q200 265 330 330" stroke="#FDA4AF" stroke-width="2" stroke-opacity="0.5"/>
+  <rect x="28" y="28" width="344" height="544" rx="12" stroke="#FB7185" stroke-opacity="0.22" stroke-width="1.5"/>
+  <text x="44" y="420" fill="#FDA4AF" font-family="system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="4">CÉLINE VASSEUR</text>
+  <text x="44" y="462" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="28" font-weight="700">MEDIANOCHE EN</text>
+  <text x="44" y="498" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="28" font-weight="700">MONTMARTRE</text>
+  <text x="44" y="540" fill="#A1A1AA" font-family="system-ui, sans-serif" font-size="13">ROMANCE · COMEDIA DRAMÁTICA</text>
+</svg>
