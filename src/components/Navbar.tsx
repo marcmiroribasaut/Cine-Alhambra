@@ -12,8 +12,8 @@ export function Navbar({ cinemaName = "Cine Alhambra" }: NavbarProps) {
   const pathname = usePathname();
 
   const navItems = [
-    { href: "/", label: "Cartelera", icon: Ticket },
-    { href: "/reservas", label: "Mi Entrada", icon: QrCode },
+    { href: "/", label: "Cartellera", icon: Ticket },
+    { href: "/reservas", label: "La meva entrada", icon: QrCode },
   ];
 
   return (
@@ -37,7 +37,9 @@ export function Navbar({ cinemaName = "Cine Alhambra" }: NavbarProps) {
             const Icon = item.icon;
             const isActive =
               item.href === "/"
-                ? pathname === "/" || pathname.startsWith("/sesiones")
+                ? pathname === "/" ||
+                  pathname.startsWith("/pelicules") ||
+                  pathname.startsWith("/sesiones")
                 : pathname.startsWith(item.href);
 
             return (

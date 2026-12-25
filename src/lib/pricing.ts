@@ -8,20 +8,20 @@ export const DEFAULT_TARIFF_PRICES_CENTS: Record<TariffKind, number> = {
 
 export const TARIFF_LABELS: Record<TariffKind, string> = {
   GENERAL: "Entrada General",
-  SPECTATOR_DAY: "Día del Espectador",
-  SPECIAL: "Sesión Especial",
+  SPECTATOR_DAY: "Dia de l'Espectador",
+  SPECIAL: "Sessió Especial",
 };
 
 export function formatCentsEUR(cents: number): string {
-  return new Intl.NumberFormat("es-ES", {
+  return new Intl.NumberFormat("ca-ES", {
     style: "currency",
     currency: "EUR",
   }).format(cents / 100);
 }
 
 /**
- * Sugiere la tarifa por defecto según el día de la semana (0 = domingo, 1 = lunes...).
- * Por defecto los lunes se aplica "Día del Espectador"; el resto de días, "Entrada General".
+ * Suggereix la tarifa per defecte segons el dia de la setmana (0 = diumenge, 1 = dilluns...).
+ * Per defecte els dilluns s'aplica "Dia de l'Espectador"; la resta de dies, "Entrada General".
  */
 export function getDefaultTariffForDate(
   date: Date,

@@ -27,7 +27,7 @@ export function AuditoriumMap({
 
   return (
     <div className="space-y-5">
-      {/* Leyenda */}
+      {/* Llegenda */}
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border border-stone-800 bg-[#16100d] px-4 py-3 text-xs text-stone-200">
         <span className="inline-flex items-center gap-2">
           <span className="h-4 w-4 rounded border border-stone-600 bg-stone-800" />
@@ -37,7 +37,7 @@ export function AuditoriumMap({
           <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-sky-400/70 bg-sky-950 text-sky-300">
             <Accessibility className="h-2.5 w-2.5" />
           </span>
-          PMR (Pasillo derecho)
+          PMR (Passadís dret)
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-4 w-4 rounded bg-[#ff4d00] ring-2 ring-orange-300/40" />
@@ -47,7 +47,7 @@ export function AuditoriumMap({
           <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-amber-500/60 bg-amber-950/70 text-amber-300">
             <Lock className="h-2.5 w-2.5" />
           </span>
-          Bloqueada (5 min)
+          Bloquejada (5 min)
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-4 w-4 rounded border border-stone-800 bg-stone-900/50 opacity-45" />
@@ -55,7 +55,7 @@ export function AuditoriumMap({
         </span>
       </div>
 
-      {/* Plano real 2D con scroll horizontal en móvil */}
+      {/* Plànol real 2D amb desplaçament horitzontal en mòbil */}
       <div className="overflow-x-auto rounded-2xl border border-orange-500/20 bg-[#110c0a] p-4 sm:p-6">
         <div className="mx-auto min-w-[640px] max-w-[760px]">
           {/* Pantalla */}
@@ -66,7 +66,6 @@ export function AuditoriumMap({
             </span>
           </div>
 
-          {/* Cuadrícula 15 columnas × 22 filas + etiquetas de fila */}
           <div
             className="grid items-center gap-1.5"
             style={{
@@ -97,7 +96,7 @@ export function AuditoriumMap({
               F21
             </div>
 
-            {/* Pasillo central vertical */}
+            {/* Passadís central */}
             <div
               style={{
                 gridColumn: 9,
@@ -106,11 +105,11 @@ export function AuditoriumMap({
               className="flex h-full items-center justify-center"
             >
               <span className="select-none text-[10px] font-medium uppercase tracking-[0.3em] text-stone-600 [writing-mode:vertical-rl]">
-                Pasillo Central
+                Passadís Central
               </span>
             </div>
 
-            {/* Etiqueta Pasillo PMR */}
+            {/* Passadís PMR */}
             <div
               style={{
                 gridColumn: "14 / span 3",
@@ -118,10 +117,10 @@ export function AuditoriumMap({
               }}
               className="flex h-full items-center justify-center rounded-md border border-dashed border-sky-500/35 bg-sky-950/25 px-2 py-1 text-center text-[10px] font-medium text-sky-300"
             >
-              Pasillo PMR
+              Passadís PMR
             </div>
 
-            {/* Pasillo trasero izquierdo */}
+            {/* Passadís posterior esquerre */}
             <div
               style={{
                 gridColumn: "2 / span 7",
@@ -132,7 +131,7 @@ export function AuditoriumMap({
               <div className="h-px w-full border-t border-dashed border-stone-800" />
             </div>
 
-            {/* Zona Baño */}
+            {/* Zona Lavabos */}
             <div
               style={{
                 gridColumn: "10 / span 7",
@@ -141,10 +140,10 @@ export function AuditoriumMap({
               className="flex h-full min-h-[120px] flex-col items-center justify-center rounded-xl border border-stone-800 bg-stone-900/40 p-3 text-center"
             >
               <span className="text-xs font-semibold uppercase tracking-widest text-stone-500">
-                Baño
+                Lavabos
               </span>
               <span className="mt-1 text-[10px] text-stone-600">
-                Zona aseos
+                Zona serveis
               </span>
             </div>
 
@@ -188,14 +187,14 @@ export function AuditoriumMap({
                   }}
                   title={
                     isPmr
-                      ? `${seat.code} · Espacio PMR (Pasillo derecho)`
+                      ? `${seat.code} · Espai PMR (Passadís dret)`
                       : `${seat.code} · Fila ${seat.rowIndex}, Butaca ${seat.seatNumber}`
                   }
                   aria-label={`${seat.code} (${
                     isOccupied
                       ? "Ocupada"
                       : isLockedOther
-                        ? "Bloqueada"
+                        ? "Bloquejada"
                         : isSelected || isLockedMe
                           ? "Seleccionada"
                           : "Disponible"
@@ -216,7 +215,7 @@ export function AuditoriumMap({
             })}
           </div>
 
-          {/* Entrada principal trasera */}
+          {/* Entrada principal posterior */}
           <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-orange-500/20 bg-stone-900/60 py-2.5 text-xs font-medium uppercase tracking-[0.25em] text-stone-300">
             <DoorOpen className="h-4 w-4 text-[#ff4d00]" />
             Entrada Principal de Sala

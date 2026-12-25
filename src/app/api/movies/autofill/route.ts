@@ -31,7 +31,11 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 }
 
 function cleanWikiTitle(raw: string): string {
-  return raw.replace(/\s*\(película.*\)$/i, "").replace(/\s*\(\d{4}\s*film\)$/i, "").trim();
+  return raw
+    .replace(/\s*\(pel·lícula.*\)$/i, "")
+    .replace(/\s*\(película.*\)$/i, "")
+    .replace(/\s*\(\d{4}\s*film\)$/i, "")
+    .trim();
 }
 
 function trimSynopsis(text: string): string {
@@ -42,7 +46,9 @@ function trimSynopsis(text: string): string {
   return lastDot > 120 ? sliced.slice(0, lastDot + 1) : `${sliced.trim()}...`;
 }
 
-async function lookupWikipediaAndWikidata(query: string): Promise<Partial<AutofillMovieSuggestion>> {
+async function lookupWikipediaAndWikidata(
+  query: string
+): Promise<Partial<AutofillMovieSuggestion>> {
   const result: Partial<AutofillMovieSuggestion> = {};
 
   type WikiSearchRes = {
@@ -63,13 +69,22 @@ async function lookupWikipediaAndWikidata(query: string): Promise<Partial<Autofi
     };
   };
 
+  let wikiLang: "ca" | "es" = "ca";
   let wikiTitle: string | undefined;
-  for (const candidateQuery of [`${query} película`, query]) {
+
+  // Primer provem Viquipèdia en català; si no apareix, provem en castellà
+  for (const attempt of [
+    { lang: "ca" as const, term: `${query} pel·lícula` },
+    { lang: "ca" as const, term: query },
+    { lang: "es" as const, term: `${query} película` },
+    { lang: "es" as const, term: query },
+  ]) {
     const search = await fetchJson<WikiSearchRes>(
-      `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(candidateQuery)}&format=json&srlimit=3`
+      `https://${attempt.lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(attempt.term)}&format=json&srlimit=3`
     );
     const hit = search?.query?.search?.[0]?.title;
     if (hit) {
+      wikiLang = attempt.lang;
       wikiTitle = hit;
       break;
     }
@@ -78,7 +93,7 @@ async function lookupWikipediaAndWikidata(query: string): Promise<Partial<Autofi
   let qid: string | undefined;
   if (wikiTitle) {
     const info = await fetchJson<WikiPageRes>(
-      `https://es.wikipedia.org/w/api.php?action=query&prop=pageprops|extracts|pageimages&exintro=1&explaintext=1&piprop=original|thumbnail&pilicense=any&pithumbsize=500&titles=${encodeURIComponent(wikiTitle)}&format=json`
+      `https://${wikiLang}.wikipedia.org/w/api.php?action=query&prop=pageprops|extracts|pageimages&exintro=1&explaintext=1&piprop=original|thumbnail&pilicense=any&pithumbsize=500&titles=${encodeURIComponent(wikiTitle)}&format=json`
     );
     const page = info?.query?.pages
       ? Object.values(info.query.pages)[0]
@@ -86,9 +101,12 @@ async function lookupWikipediaAndWikidata(query: string): Promise<Partial<Autofi
 
     if (page) {
       result.title = cleanWikiTitle(page.title ?? query);
-      if (page.extract) result.synopsis = trimSynopsis(page.extract);
+      if (page.extract && wikiLang === "ca") {
+        result.synopsis = trimSynopsis(page.extract);
+      }
       if (page.thumbnail?.source || page.original?.source) {
-        result.posterUrl = page.thumbnail?.source ?? page.original?.source ?? "";
+        result.posterUrl =
+          page.thumbnail?.source ?? page.original?.source ?? "";
       }
       qid = page.pageprops?.wikibase_item;
     }
@@ -99,8 +117,15 @@ async function lookupWikipediaAndWikidata(query: string): Promise<Partial<Autofi
       entities?: Record<
         string,
         {
-          labels?: { en?: { value?: string }; es?: { value?: string } };
-          sitelinks?: { enwiki?: { title?: string } };
+          labels?: {
+            ca?: { value?: string };
+            en?: { value?: string };
+            es?: { value?: string };
+          };
+          sitelinks?: {
+            cawiki?: { title?: string };
+            enwiki?: { title?: string };
+          };
           claims?: Record<
             string,
             Array<{
@@ -120,11 +145,31 @@ async function lookupWikipediaAndWikidata(query: string): Promise<Partial<Autofi
     );
     const entity = wd?.entities?.[qid];
     if (entity) {
+      if (entity.labels?.ca?.value) {
+        result.title = entity.labels.ca.value;
+      }
       if (entity.labels?.en?.value) {
         result.originalTitle = entity.labels.en.value;
       }
 
-      const rawDur = entity.claims?.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
+      // Si vam trobar la fitxa per castellà però existeix article en català, agafem la sinopsi catalana
+      if (!result.synopsis && entity.sitelinks?.cawiki?.title) {
+        const caInfo = await fetchJson<WikiPageRes>(
+          `https://ca.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&exintro=1&explaintext=1&piprop=thumbnail&pilicense=any&pithumbsize=500&titles=${encodeURIComponent(entity.sitelinks.cawiki.title)}&format=json`
+        );
+        const caPage = caInfo?.query?.pages
+          ? Object.values(caInfo.query.pages)[0]
+          : undefined;
+        if (caPage?.extract) {
+          result.synopsis = trimSynopsis(caPage.extract);
+        }
+        if (!result.posterUrl && caPage?.thumbnail?.source) {
+          result.posterUrl = caPage.thumbnail.source;
+        }
+      }
+
+      const rawDur =
+        entity.claims?.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
       if (rawDur) {
         const mins = Math.round(Math.abs(Number(rawDur)));
         if (Number.isFinite(mins) && mins >= 30 && mins <= 400) {
@@ -154,21 +199,23 @@ async function lookupWikipediaAndWikidata(query: string): Promise<Partial<Autofi
             string,
             {
               labels?: {
-                es?: { value?: string };
+                ca?: { value?: string };
                 mul?: { value?: string };
+                es?: { value?: string };
                 en?: { value?: string };
               };
             }
           >;
         };
         const labelsRes = await fetchJson<LabelsRes>(
-          `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${allIds.join("|")}&props=labels&languages=es|mul|en&format=json`
+          `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${allIds.join("|")}&props=labels&languages=ca|mul|es|en&format=json`
         );
         const getLabel = (id: string) => {
           const item = labelsRes?.entities?.[id];
           return (
-            item?.labels?.es?.value ??
+            item?.labels?.ca?.value ??
             item?.labels?.mul?.value ??
+            item?.labels?.es?.value ??
             item?.labels?.en?.value ??
             ""
           );
@@ -187,7 +234,6 @@ async function lookupWikipediaAndWikidata(query: string): Promise<Partial<Autofi
         }
       }
 
-      // Si Wikipedia ES no tenía imagen, probar la ficha inglesa (suele incluir el póster oficial)
       if (!result.posterUrl && entity.sitelinks?.enwiki?.title) {
         const enInfo = await fetchJson<WikiPageRes>(
           `https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail|original&pilicense=any&pithumbsize=500&titles=${encodeURIComponent(entity.sitelinks.enwiki.title)}&format=json`
@@ -211,16 +257,16 @@ async function lookupWithGemini(
   apiKey: string
 ): Promise<Partial<AutofillMovieSuggestion> | null> {
   try {
-    const prompt = `Devuelve SOLO un objeto JSON válido (sin markdown) con la ficha cinematográfica real en español de la película "${query}":
+    const prompt = `Retorna NOMÉS un objecte JSON vàlid (sense markdown) amb la fitxa cinematogràfica real en català de la pel·lícula "${query}":
 {
-  "title": "Título oficial en España",
-  "originalTitle": "Título original y año, ej: Vertigo (1958)",
+  "title": "Títol oficial en català o a les sales",
+  "originalTitle": "Títol original i any, ex: Vertigo (1958)",
   "director": "Director o directora",
-  "cast": "3 o 4 actores principales separados por coma",
+  "cast": "3 o 4 intèrprets principals separats per coma",
   "durationMinutes": 120,
-  "genre": "Género principal en español",
+  "genre": "Gènere principal en català",
   "rating": "TP o +7 o +12 o +16 o +18",
-  "synopsis": "Sinopsis breve y atractiva de 2-3 frases en español"
+  "synopsis": "Sinopsi breu i atractiva de 2-3 frases en català"
 }`;
 
     const res = await fetch(
@@ -248,8 +294,7 @@ async function lookupWithGemini(
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawText) return null;
 
-    const parsed = JSON.parse(rawText) as Partial<AutofillMovieSuggestion>;
-    return parsed;
+    return JSON.parse(rawText) as Partial<AutofillMovieSuggestion>;
   } catch {
     return null;
   }
@@ -265,7 +310,7 @@ export async function POST(request: NextRequest) {
 
     if (!query || query.length < 2) {
       return NextResponse.json(
-        { error: "Escribe el título de una película para autocompletar." },
+        { error: "Escriu el títol d'una pel·lícula per autocompletar." },
         { status: 400 }
       );
     }
@@ -287,7 +332,7 @@ export async function POST(request: NextRequest) {
         aiData.durationMinutes >= 30
           ? Math.round(aiData.durationMinutes)
           : (wikiData.durationMinutes ?? 110),
-      genre: aiData?.genre || wikiData.genre || "Cine",
+      genre: aiData?.genre || wikiData.genre || "Cinema",
       rating: aiData?.rating || "+12",
       synopsis: aiData?.synopsis || wikiData.synopsis || "",
       posterUrl: wikiData.posterUrl || "",
@@ -301,7 +346,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "No se encontraron datos automáticos para ese título. Puedes rellenar los campos manualmente.",
+            "No s'han trobat dades automàtiques per a aquest títol. Pots omplir els camps manualment.",
         },
         { status: 404 }
       );
@@ -309,12 +354,12 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       suggestion,
-      source: aiData ? "gemini+wikipedia" : "wikipedia+wikidata",
+      source: aiData ? "gemini+viquipedia" : "viquipedia+wikidata",
     });
   } catch (error) {
     console.error("POST /api/movies/autofill error:", error);
     return NextResponse.json(
-      { error: "Error al buscar la ficha de la película." },
+      { error: "Error en cercar la fitxa de la pel·lícula." },
       { status: 500 }
     );
   }

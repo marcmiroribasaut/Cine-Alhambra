@@ -62,15 +62,15 @@ interface SessionCheckoutClientProps {
 type CheckoutStep = "SEATS" | "BAR" | "CHECKOUT";
 
 const CATEGORY_LABELS: Record<CheckoutProductItem["category"], string> = {
-  POPCORN: "Palomitas",
-  DRINK: "Bebidas",
-  CANDY: "Golosinas",
+  POPCORN: "Crispetes",
+  DRINK: "Begudes",
+  CANDY: "Llaminadures",
   SNACK: "Snacks",
 };
 
 function getOrCreateLockToken(): string {
   if (typeof window === "undefined") return "";
-  const key = "cine_lumiere_lock_token";
+  const key = "cine_alhambra_lock_token";
   let existing = window.sessionStorage.getItem(key);
   if (!existing) {
     existing =
@@ -145,14 +145,12 @@ export function SessionCheckoutClient({
     [initialSession.id, lockToken]
   );
 
-  // Inicializar token de bloqueo y recuperar bloqueos activos si se recargó la pestaña
   useEffect(() => {
     const token = getOrCreateLockToken();
     setLockToken(token);
     void refreshSessionState(token);
   }, [refreshSessionState]);
 
-  // Refresco periódico en vivo del plano de sala cada 10s
   useEffect(() => {
     const interval = setInterval(() => {
       void refreshSessionState();
@@ -160,7 +158,6 @@ export function SessionCheckoutClient({
     return () => clearInterval(interval);
   }, [refreshSessionState]);
 
-  // Cuenta atrás de 5 minutos mientras exista bloqueo activo
   useEffect(() => {
     if (!lockExpiresAt) {
       setSecondsLeft(0);
@@ -177,7 +174,7 @@ export function SessionCheckoutClient({
         setStep("SEATS");
         setSelectedSeatIds([]);
         setErrorMessage(
-          "Tu bloqueo temporal de 5 minutos ha caducado y las localidades han vuelto a quedar disponibles."
+          "El teu bloqueig temporal de 5 minuts ha caducat i les localitats han tornat a quedar disponibles."
         );
         if (lockToken) {
           void fetch("/api/locks", {
@@ -230,7 +227,7 @@ export function SessionCheckoutClient({
         return prev.filter((id) => id !== seat.id);
       }
       if (prev.length >= 10) {
-        setErrorMessage("Máximo 10 localidades por compra online.");
+        setErrorMessage("Màxim 10 localitats per compra online.");
         return prev;
       }
       return [...prev, seat.id];
@@ -239,7 +236,7 @@ export function SessionCheckoutClient({
 
   const handleLockSeatsAndContinue = async () => {
     if (selectedSeatIds.length === 0) {
-      setErrorMessage("Selecciona al menos una localidad en el plano.");
+      setErrorMessage("Selecciona com a mínim una localitat al plànol.");
       return;
     }
 
@@ -261,7 +258,9 @@ export function SessionCheckoutClient({
       const data = await res.json();
 
       if (!res.ok) {
-        setErrorMessage(data.error ?? "No se pudieron reservar las localidades.");
+        setErrorMessage(
+          data.error ?? "No s'han pogut reservar les localitats."
+        );
         await refreshSessionState(token);
         return;
       }
@@ -270,7 +269,7 @@ export function SessionCheckoutClient({
       setStep("BAR");
       await refreshSessionState(token);
     } catch {
-      setErrorMessage("Error de conexión al bloquear las butacas.");
+      setErrorMessage("Error de connexió en bloquejar les butaques.");
     } finally {
       setIsLocking(false);
     }
@@ -307,7 +306,9 @@ export function SessionCheckoutClient({
     setErrorMessage(null);
 
     if (!customerName.trim() || !customerEmail.trim().includes("@")) {
-      setErrorMessage("Introduce tu nombre completo y un email válido para enviarte la entrada.");
+      setErrorMessage(
+        "Introdueix el teu nom complet i un correu electrònic vàlid per enviar-te l'entrada."
+      );
       return;
     }
 
@@ -333,20 +334,20 @@ export function SessionCheckoutClient({
 
       const data = await res.json();
       if (!res.ok) {
-        setErrorMessage(data.error ?? "No se pudo confirmar la compra.");
+        setErrorMessage(data.error ?? "No s'ha pogut confirmar la compra.");
         await refreshSessionState();
         return;
       }
 
       router.push(`/reservas/${data.booking.bookingCode}`);
     } catch {
-      setErrorMessage("Error de red al procesar el pago.");
+      setErrorMessage("Error de xarxa en processar el pagament.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const formattedSessionDate = new Intl.DateTimeFormat("es-ES", {
+  const formattedSessionDate = new Intl.DateTimeFormat("ca-ES", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -356,13 +357,13 @@ export function SessionCheckoutClient({
 
   return (
     <div className="space-y-6">
-      {/* Cabecera de sesión */}
+      {/* Capçalera de sessió */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-orange-500/25 bg-[#16100d] p-5 sm:flex-row sm:items-center">
         <div className="flex items-start gap-4">
           <Link
             href="/"
             className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stone-800 bg-[#0c0908] text-stone-300 transition-colors hover:border-orange-500/50 hover:text-white"
-            title="Volver a la cartelera"
+            title="Tornar a la cartellera"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
@@ -397,13 +398,13 @@ export function SessionCheckoutClient({
           </div>
         </div>
 
-        {/* Cuenta atrás visible 5:00 cuando hay bloqueo activo */}
+        {/* Compte enrere visible 5:00 quan hi ha bloqueig actiu */}
         {lockExpiresAt && secondsLeft > 0 ? (
           <div className="flex items-center gap-3 rounded-xl border border-orange-500/45 bg-[#ff4d00]/15 px-4 py-2.5">
             <Lock className="h-4 w-4 animate-pulse text-orange-400" />
             <div>
               <p className="text-[11px] uppercase tracking-wider text-orange-200/80">
-                Butacas bloqueadas para ti
+                Butaques apartades per a tu
               </p>
               <p className="font-mono text-lg font-bold text-orange-300">
                 {formatCountdown(secondsLeft)}
@@ -420,17 +421,17 @@ export function SessionCheckoutClient({
             <RefreshCw
               className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
             />
-            Actualizar sala
+            Actualitzar sala
           </button>
         )}
       </div>
 
-      {/* Indicador de pasos */}
+      {/* Indicador de passos */}
       <div className="grid grid-cols-3 gap-2 rounded-2xl border border-stone-800 bg-[#16100d] p-2">
         {[
-          { id: "SEATS", label: "1. Butacas", icon: Ticket },
+          { id: "SEATS", label: "1. Butaques", icon: Ticket },
           { id: "BAR", label: "2. Bar / Ambigú", icon: Coffee },
-          { id: "CHECKOUT", label: "3. Pago y Entrada", icon: CreditCard },
+          { id: "CHECKOUT", label: "3. Pagament i Entrada", icon: CreditCard },
         ].map((item) => {
           const Icon = item.icon;
           const isCurrent = step === item.id;
@@ -439,7 +440,7 @@ export function SessionCheckoutClient({
               key={item.id}
               className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium sm:text-sm ${
                 isCurrent
-                  ? "bg-[#ff4d00] text-white font-bold shadow-sm"
+                  ? "bg-[#ff4d00] font-bold text-white shadow-sm"
                   : "text-stone-400"
               }`}
             >
@@ -450,7 +451,7 @@ export function SessionCheckoutClient({
         })}
       </div>
 
-      {/* Alertas */}
+      {/* Alertes */}
       {errorMessage && (
         <div className="flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
@@ -458,7 +459,7 @@ export function SessionCheckoutClient({
         </div>
       )}
 
-      {/* Contenido principal + Resumen lateral */}
+      {/* Contingut principal + Resum lateral */}
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0">
           {step === "SEATS" && (
@@ -467,10 +468,10 @@ export function SessionCheckoutClient({
                 <div className="flex items-start gap-3 rounded-xl border border-sky-500/40 bg-sky-950/30 p-4 text-xs text-sky-200 sm:text-sm">
                   <Accessibility className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
                   <p>
-                    Has seleccionado espacio <strong>PMR</strong> en el pasillo
-                    accesible del bloque derecho (reservado para personas en
-                    silla de ruedas). Si necesitas asiento de acompañante, puedes
-                    seleccionar las butacas adyacentes en filas F11 o F13.
+                    Has seleccionat un espai <strong>PMR</strong> al passadís
+                    accessible del bloc dret (reservat per a persones en cadira
+                    de rodes). Si necessites seient d&apos;acompanyant, pots
+                    seleccionar les butaques adjacents a les files F11 o F13.
                   </p>
                 </div>
               )}
@@ -492,8 +493,8 @@ export function SessionCheckoutClient({
                     Bar / Ambigú (Opcional)
                   </h2>
                   <p className="text-xs text-stone-400">
-                    Recoge tu pedido en barra presentando tu entrada antes de
-                    entrar en la sala.
+                    Recull la teva comanda a la barra presentant la teva
+                    entrada abans d&apos;entrar a la sala.
                   </p>
                 </div>
                 <button
@@ -501,7 +502,7 @@ export function SessionCheckoutClient({
                   onClick={handleReleaseLocksAndBackToSeats}
                   className="text-xs font-semibold text-orange-400 hover:underline"
                 >
-                  Cambiar butacas
+                  Canviar butaques
                 </button>
               </div>
 
@@ -533,7 +534,9 @@ export function SessionCheckoutClient({
                                   : "text-stone-400"
                             }`}
                           >
-                            {outOfStock ? "Agotado" : `Disponibles: ${product.stock}`}
+                            {outOfStock
+                              ? "Esgotat"
+                              : `Disponibles: ${product.stock}`}
                           </span>
                         </div>
 
@@ -556,7 +559,7 @@ export function SessionCheckoutClient({
                             disabled={qty <= 0}
                             onClick={() => updateProductQty(product, -1)}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-700 bg-stone-900 text-stone-200 transition-colors hover:bg-stone-800 disabled:opacity-35"
-                            aria-label={`Quitar ${product.name}`}
+                            aria-label={`Treure ${product.name}`}
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
@@ -568,7 +571,7 @@ export function SessionCheckoutClient({
                             disabled={outOfStock || qty >= product.stock}
                             onClick={() => updateProductQty(product, 1)}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-700 bg-stone-900 text-stone-200 transition-colors hover:bg-stone-800 disabled:opacity-35"
-                            aria-label={`Añadir ${product.name}`}
+                            aria-label={`Afegir ${product.name}`}
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
@@ -590,11 +593,11 @@ export function SessionCheckoutClient({
               <div className="flex flex-col justify-between gap-2 border-b border-stone-800 pb-4 sm:flex-row sm:items-center">
                 <div>
                   <h2 className="text-lg font-semibold text-white">
-                    Datos del Espectador y Pago
+                    Dades de l&apos;Espectador i Pagament
                   </h2>
                   <p className="text-xs text-stone-400">
-                    Completa la reserva antes de que finalice la cuenta atrás de
-                    5 minutos.
+                    Completa la reserva abans que finalitzi el compte enrere de
+                    5 minuts.
                   </p>
                 </div>
                 <button
@@ -602,42 +605,42 @@ export function SessionCheckoutClient({
                   onClick={() => setStep("BAR")}
                   className="text-xs font-semibold text-orange-400 hover:underline"
                 >
-                  Volver al Bar
+                  Tornar al Bar
                 </button>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label className="mb-1.5 block text-xs font-medium text-stone-300">
-                    Nombre completo *
+                    Nom i cognoms *
                   </label>
                   <input
                     type="text"
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Ej. Marc Miró"
+                    placeholder="Ex. Marc Miró"
                     className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-4 py-2.5 text-sm text-white placeholder:text-stone-600 focus:border-orange-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-stone-300">
-                    Correo electrónico * (para entrada QR)
+                    Correu electrònic * (per a l&apos;entrada QR)
                   </label>
                   <input
                     type="email"
                     required
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="tu@email.com"
+                    placeholder="el.teu@email.com"
                     className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-4 py-2.5 text-sm text-white placeholder:text-stone-600 focus:border-orange-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-stone-300">
-                    Teléfono (opcional)
+                    Telèfon (opcional)
                   </label>
                   <input
                     type="tel"
@@ -651,19 +654,19 @@ export function SessionCheckoutClient({
 
               <div className="space-y-3 border-t border-stone-800 pt-4">
                 <p className="text-xs font-medium uppercase tracking-wider text-stone-400">
-                  Método de pago
+                  Mètode de pagament
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[
                     {
                       id: "CARD" as const,
-                      title: "Tarjeta Bancaria",
-                      desc: "Visa / Mastercard (Instantáneo)",
+                      title: "Targeta Bancària",
+                      desc: "Visa / Mastercard (Instantani)",
                     },
                     {
                       id: "BIZUM" as const,
                       title: "Bizum",
-                      desc: "Pago rápido desde tu móvil",
+                      desc: "Pagament ràpid des del mòbil",
                     },
                   ].map((method) => (
                     <button
@@ -690,11 +693,11 @@ export function SessionCheckoutClient({
           )}
         </div>
 
-        {/* Resumen lateral sticky */}
+        {/* Resum lateral */}
         <aside className="h-fit space-y-4 rounded-2xl border border-orange-500/20 bg-[#16100d] p-5 lg:sticky lg:top-24">
           <div className="flex items-center justify-between border-b border-stone-800 pb-3">
             <h2 className="text-base font-semibold text-white">
-              Resumen de Compra
+              Resum de Compra
             </h2>
             <span className="inline-flex items-center gap-1 text-xs text-stone-400">
               <Clock className="h-3.5 w-3.5 text-[#ff4d00]" />
@@ -704,7 +707,7 @@ export function SessionCheckoutClient({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs text-stone-400">
-              <span>Localidades ({selectedSeats.length})</span>
+              <span>Localitats ({selectedSeats.length})</span>
               <span className="font-mono text-stone-200">
                 {formatCentsEUR(ticketsSubtotalCents)}
               </span>
@@ -712,7 +715,7 @@ export function SessionCheckoutClient({
 
             {selectedSeats.length === 0 ? (
               <p className="rounded-xl border border-dashed border-stone-800 p-3 text-center text-xs text-stone-500">
-                Haz clic en las butacas disponibles del plano para añadirlas.
+                Fes clic a les butaques disponibles del plànol per afegir-les.
               </p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
@@ -747,7 +750,7 @@ export function SessionCheckoutClient({
             </div>
 
             {barItemsList.length === 0 ? (
-              <p className="text-xs text-stone-500">Sin artículos de bar</p>
+              <p className="text-xs text-stone-500">Sense articles de bar</p>
             ) : (
               <ul className="space-y-1.5 text-xs">
                 {barItemsList.map((item) => (
@@ -786,11 +789,11 @@ export function SessionCheckoutClient({
               {isLocking ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Reservando localidades...
+                  Reservant localitats...
                 </>
               ) : (
                 <>
-                  Continuar (Bar y Pago)
+                  Continuar (Bar i Pagament)
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
@@ -804,7 +807,7 @@ export function SessionCheckoutClient({
                 onClick={() => setStep("CHECKOUT")}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff4d00] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-orange-500"
               >
-                Ir al Pago
+                Anar al Pagament
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
@@ -812,7 +815,7 @@ export function SessionCheckoutClient({
                 onClick={handleReleaseLocksAndBackToSeats}
                 className="w-full rounded-xl border border-stone-800 px-4 py-2 text-xs font-medium text-stone-400 transition-colors hover:border-stone-700 hover:text-white"
               >
-                Modificar butacas
+                Modificar butaques
               </button>
             </div>
           )}
@@ -827,12 +830,12 @@ export function SessionCheckoutClient({
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Emitiendo entrada QR...
+                  Emetent entrada QR...
                 </>
               ) : (
                 <>
                   <CheckCircle2 className="h-4 w-4" />
-                  Confirmar y Pagar ({formatCentsEUR(totalCents)})
+                  Confirmar i Pagar ({formatCentsEUR(totalCents)})
                 </>
               )}
             </button>
@@ -840,7 +843,7 @@ export function SessionCheckoutClient({
 
           <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-stone-500">
             <Sparkles className="h-3 w-3 shrink-0 text-[#ff4d00]" />
-            Tus butacas quedan apartadas 5 minutos durante la compra
+            Les teves butaques queden apartades 5 minuts durant la compra
           </p>
         </aside>
       </div>

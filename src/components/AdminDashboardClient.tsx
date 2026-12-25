@@ -180,29 +180,29 @@ export function AdminDashboardClient() {
     text: string;
   } | null>(null);
 
-  // Estado Taquilla (POS)
+  // Estat Taquilla (POS)
   const [posSessionId, setPosSessionId] = useState<string>("");
   const [posSeats, setPosSeats] = useState<SeatMapItem[]>([]);
   const [posSelectedSeatIds, setPosSelectedSeatIds] = useState<string[]>([]);
-  const [posCustomerName, setPosCustomerName] = useState("Venta en Taquilla");
+  const [posCustomerName, setPosCustomerName] = useState("Venda a Taquilla");
   const [posSubmitting, setPosSubmitting] = useState(false);
   const [bookingSearch, setBookingSearch] = useState("");
 
-  // Formulario nueva sesión
+  // Formulari nova sessió
   const [newSessionMovieId, setNewSessionMovieId] = useState("");
   const [newSessionDateTime, setNewSessionDateTime] = useState("");
   const [newSessionTariff, setNewSessionTariff] = useState<TariffKind>("GENERAL");
   const [newSessionKind, setNewSessionKind] = useState<
     "REGULAR" | "EXTRAORDINARY" | "MATINEE" | "LATE_NIGHT"
   >("REGULAR");
-  const [newSessionFormat, setNewSessionFormat] = useState("2D Castellano");
+  const [newSessionFormat, setNewSessionFormat] = useState("2D Català (Subt.)");
   const [newSessionNotes, setNewSessionNotes] = useState("");
 
-  // Formulario película (crear o editar)
+  // Formulari pel·lícula (crear o editar)
   const [editingMovieId, setEditingMovieId] = useState<string | null>(null);
   const [movieTitle, setMovieTitle] = useState("");
   const [movieOriginalTitle, setMovieOriginalTitle] = useState("");
-  const [movieGenre, setMovieGenre] = useState("Suspense");
+  const [movieGenre, setMovieGenre] = useState("Suspens");
   const [movieDuration, setMovieDuration] = useState("115");
   const [movieRating, setMovieRating] = useState("+12");
   const [movieDirector, setMovieDirector] = useState("");
@@ -211,10 +211,12 @@ export function AdminDashboardClient() {
   const [movieSynopsis, setMovieSynopsis] = useState("");
   const [isAutofilling, setIsAutofilling] = useState(false);
 
-  // Edición de precio de producto en barra
-  const [productPriceEdits, setProductPriceEdits] = useState<Record<string, string>>({});
+  // Edició de preu de producte al bar
+  const [productPriceEdits, setProductPriceEdits] = useState<
+    Record<string, string>
+  >({});
 
-  // Formulario nuevo producto bar
+  // Formulari nou producte bar
   const [newProductName, setNewProductName] = useState("");
   const [newProductCategory, setNewProductCategory] = useState<
     "POPCORN" | "DRINK" | "CANDY" | "SNACK"
@@ -222,7 +224,7 @@ export function AdminDashboardClient() {
   const [newProductPriceEur, setNewProductPriceEur] = useState("2.00");
   const [newProductStock, setNewProductStock] = useState("30");
 
-  // Formulario tarifas globales del cine
+  // Formulari tarifes globals del cinema
   const [cinemaNameInput, setCinemaNameInput] = useState("Cine Alhambra");
   const [cinemaLocationInput, setCinemaLocationInput] = useState("La Garriga");
   const [generalPriceInput, setGeneralPriceInput] = useState("8.00");
@@ -231,74 +233,77 @@ export function AdminDashboardClient() {
   const [spectatorDayInput, setSpectatorDayInput] = useState("1");
   const [applyPricesToActive, setApplyPricesToActive] = useState(true);
 
-  const loadAllData = useCallback(async (searchQuery = "") => {
-    try {
-      const [
-        statsRes,
-        settingsRes,
-        moviesRes,
-        sessionsRes,
-        productsRes,
-        bookingsRes,
-      ] = await Promise.all([
-        fetch("/api/admin/stats", { cache: "no-store" }),
-        fetch("/api/settings", { cache: "no-store" }),
-        fetch("/api/movies", { cache: "no-store" }),
-        fetch("/api/sessions?all=true", { cache: "no-store" }),
-        fetch("/api/products?all=true", { cache: "no-store" }),
-        fetch(
-          `/api/bookings${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ""}`,
-          { cache: "no-store" }
-        ),
-      ]);
+  const loadAllData = useCallback(
+    async (searchQuery = "") => {
+      try {
+        const [
+          statsRes,
+          settingsRes,
+          moviesRes,
+          sessionsRes,
+          productsRes,
+          bookingsRes,
+        ] = await Promise.all([
+          fetch("/api/admin/stats", { cache: "no-store" }),
+          fetch("/api/settings", { cache: "no-store" }),
+          fetch("/api/movies", { cache: "no-store" }),
+          fetch("/api/sessions?all=true", { cache: "no-store" }),
+          fetch("/api/products?all=true", { cache: "no-store" }),
+          fetch(
+            `/api/bookings${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ""}`,
+            { cache: "no-store" }
+          ),
+        ]);
 
-      if (statsRes.status === 401) {
-        router.push("/admin/login");
-        return;
-      }
-
-      if (statsRes.ok) setStats(await statsRes.json());
-      if (settingsRes.ok) {
-        const cfg = (await settingsRes.json()).settings as CinemaSettingsData;
-        setSettings(cfg);
-        setCinemaNameInput(cfg.cinemaName);
-        setCinemaLocationInput(cfg.cinemaLocation);
-        setGeneralPriceInput(centsToEurInput(cfg.generalPriceCents));
-        setSpectatorPriceInput(centsToEurInput(cfg.spectatorDayPriceCents));
-        setSpecialPriceInput(centsToEurInput(cfg.specialPriceCents));
-        setSpectatorDayInput(String(cfg.spectatorDayOfWeek));
-      }
-      if (moviesRes.ok) {
-        const mData = await moviesRes.json();
-        setMovies(mData.movies);
-        setNewSessionMovieId((prev) => prev || mData.movies[0]?.id || "");
-      }
-      if (sessionsRes.ok) {
-        const sData = await sessionsRes.json();
-        setSessions(sData.sessions);
-        const firstActive = (sData.sessions as AdminSession[]).find(
-          (s) => s.isActive
-        );
-        setPosSessionId((prev) => prev || firstActive?.id || "");
-      }
-      if (productsRes.ok) {
-        const pData = await productsRes.json();
-        const prods = pData.products as AdminProduct[];
-        setProducts(prods);
-        const map: Record<string, string> = {};
-        for (const p of prods) {
-          map[p.id] = centsToEurInput(p.priceCents);
+        if (statsRes.status === 401) {
+          router.push("/admin/login");
+          return;
         }
-        setProductPriceEdits(map);
+
+        if (statsRes.ok) setStats(await statsRes.json());
+        if (settingsRes.ok) {
+          const cfg = (await settingsRes.json()).settings as CinemaSettingsData;
+          setSettings(cfg);
+          setCinemaNameInput(cfg.cinemaName);
+          setCinemaLocationInput(cfg.cinemaLocation);
+          setGeneralPriceInput(centsToEurInput(cfg.generalPriceCents));
+          setSpectatorPriceInput(centsToEurInput(cfg.spectatorDayPriceCents));
+          setSpecialPriceInput(centsToEurInput(cfg.specialPriceCents));
+          setSpectatorDayInput(String(cfg.spectatorDayOfWeek));
+        }
+        if (moviesRes.ok) {
+          const mData = await moviesRes.json();
+          setMovies(mData.movies);
+          setNewSessionMovieId((prev) => prev || mData.movies[0]?.id || "");
+        }
+        if (sessionsRes.ok) {
+          const sData = await sessionsRes.json();
+          setSessions(sData.sessions);
+          const firstActive = (sData.sessions as AdminSession[]).find(
+            (s) => s.isActive
+          );
+          setPosSessionId((prev) => prev || firstActive?.id || "");
+        }
+        if (productsRes.ok) {
+          const pData = await productsRes.json();
+          const prods = pData.products as AdminProduct[];
+          setProducts(prods);
+          const map: Record<string, string> = {};
+          for (const p of prods) {
+            map[p.id] = centsToEurInput(p.priceCents);
+          }
+          setProductPriceEdits(map);
+        }
+        if (bookingsRes.ok) {
+          const bData = await bookingsRes.json();
+          setBookings(bData.bookings);
+        }
+      } finally {
+        setIsLoading(false);
       }
-      if (bookingsRes.ok) {
-        const bData = await bookingsRes.json();
-        setBookings(bData.bookings);
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  }, [router]);
+    },
+    [router]
+  );
 
   useEffect(() => {
     void loadAllData();
@@ -372,11 +377,11 @@ export function AdminDashboardClient() {
     });
     const data = await res.json();
     if (!res.ok) {
-      showMessage("err", data.error ?? "No se pudo crear la sesión.");
+      showMessage("err", data.error ?? "No s'ha pogut programar la sessió.");
       return;
     }
     setNewSessionNotes("");
-    showMessage("ok", "Sesión programada correctamente en la sala única.");
+    showMessage("ok", "Sessió programada correctament.");
     await loadAllData(bookingSearch);
   };
 
@@ -395,7 +400,7 @@ export function AdminDashboardClient() {
     if (res.ok) {
       showMessage(
         "ok",
-        `Tarifa actualizada a ${TARIFF_LABELS[nextTariff]} (${formatCentsEUR(tariffPriceMap[nextTariff])}).`
+        `Tarifa actualitzada a ${TARIFF_LABELS[nextTariff]} (${formatCentsEUR(tariffPriceMap[nextTariff])}).`
       );
       await loadAllData(bookingSearch);
     }
@@ -409,7 +414,7 @@ export function AdminDashboardClient() {
     if (res.ok) {
       showMessage(
         "ok",
-        data.message ?? "Sesión eliminada de la programación."
+        data.message ?? "Sessió eliminada de la programació."
       );
       await loadAllData(bookingSearch);
     }
@@ -419,7 +424,7 @@ export function AdminDashboardClient() {
     setEditingMovieId(null);
     setMovieTitle("");
     setMovieOriginalTitle("");
-    setMovieGenre("Suspense");
+    setMovieGenre("Suspens");
     setMovieDuration("115");
     setMovieRating("+12");
     setMovieDirector("");
@@ -452,7 +457,7 @@ export function AdminDashboardClient() {
       durationMinutes: Number(movieDuration),
       rating: movieRating,
       director: movieDirector,
-      cast: movieCast || "Reparto por confirmar",
+      cast: movieCast || "Repartiment per confirmar",
       posterUrl: moviePosterUrl,
       synopsis: movieSynopsis,
     };
@@ -467,15 +472,15 @@ export function AdminDashboardClient() {
     );
     const data = await res.json();
     if (!res.ok) {
-      showMessage("err", data.error ?? "Error al guardar la película.");
+      showMessage("err", data.error ?? "Error en desar la pel·lícula.");
       return;
     }
 
     showMessage(
       "ok",
       editingMovieId
-        ? `Película "${data.movie.title}" actualizada.`
-        : `Película "${data.movie.title}" añadida a cartelera.`
+        ? `Pel·lícula "${data.movie.title}" actualitzada.`
+        : `Pel·lícula "${data.movie.title}" afegida a la cartellera.`
     );
     resetMovieForm();
     await loadAllData(bookingSearch);
@@ -486,7 +491,7 @@ export function AdminDashboardClient() {
     if (!query || query.length < 2) {
       showMessage(
         "err",
-        "Escribe primero el título de la película para autocompletar su ficha."
+        "Escriu primer el títol de la pel·lícula per autocompletar-ne la fitxa."
       );
       return;
     }
@@ -503,7 +508,8 @@ export function AdminDashboardClient() {
       if (!res.ok) {
         showMessage(
           "err",
-          data.error ?? "No se pudo autocompletar. Puedes rellenar los campos a mano."
+          data.error ??
+            "No s'ha pogut autocompletar. Pots omplir els camps manualment."
         );
         return;
       }
@@ -521,10 +527,10 @@ export function AdminDashboardClient() {
 
       showMessage(
         "ok",
-        `Ficha autocompletada (${data.source}). Revisa o ajusta cualquier campo antes de guardar.`
+        `Fitxa autocompletada (${data.source}). Revisa o ajusta qualsevol camp abans de desar.`
       );
     } catch {
-      showMessage("err", "Error de red al buscar datos de la película.");
+      showMessage("err", "Error de xarxa en cercar dades de la pel·lícula.");
     } finally {
       setIsAutofilling(false);
     }
@@ -556,7 +562,7 @@ export function AdminDashboardClient() {
     const raw = productPriceEdits[productId] ?? "";
     const cents = eurInputToCents(raw);
     if (cents <= 0) {
-      showMessage("err", "Introduce un precio válido mayor que 0 €.");
+      showMessage("err", "Introdueix un preu vàlid superior a 0 €.");
       return;
     }
     const res = await fetch(`/api/products/${productId}`, {
@@ -565,10 +571,7 @@ export function AdminDashboardClient() {
       body: JSON.stringify({ priceCents: cents }),
     });
     if (res.ok) {
-      showMessage(
-        "ok",
-        `Precio actualizado a ${formatCentsEUR(cents)}.`
-      );
+      showMessage("ok", `Preu actualitzat a ${formatCentsEUR(cents)}.`);
       await loadAllData(bookingSearch);
     }
   };
@@ -599,11 +602,11 @@ export function AdminDashboardClient() {
     });
     const data = await res.json();
     if (!res.ok) {
-      showMessage("err", data.error ?? "No se pudo crear el producto.");
+      showMessage("err", data.error ?? "No s'ha pogut crear el producte.");
       return;
     }
     setNewProductName("");
-    showMessage("ok", `Producto "${data.product.name}" añadido al ambigú.`);
+    showMessage("ok", `Producte "${data.product.name}" afegit a l'ambigú.`);
     await loadAllData(bookingSearch);
   };
 
@@ -625,14 +628,14 @@ export function AdminDashboardClient() {
     });
     const data = await res.json();
     if (!res.ok) {
-      showMessage("err", data.error ?? "No se pudieron guardar las tarifas.");
+      showMessage("err", data.error ?? "No s'han pogut desar les tarifes.");
       return;
     }
     showMessage(
       "ok",
       applyPricesToActive
-        ? "Tarifas globales actualizadas y aplicadas a las sesiones activas."
-        : "Tarifas globales actualizadas."
+        ? "Tarifes globals actualitzades i aplicades a les sessions actives."
+        : "Tarifes globals actualitzades."
     );
     await loadAllData(bookingSearch);
   };
@@ -648,20 +651,20 @@ export function AdminDashboardClient() {
         body: JSON.stringify({
           sessionId: posSessionId,
           seatIds: posSelectedSeatIds,
-          customerName: posCustomerName.trim() || "Venta en Taquilla",
+          customerName: posCustomerName.trim() || "Venda a Taquilla",
           paymentChannel: "BOX_OFFICE",
           products: [],
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        showMessage("err", data.error ?? "Error al emitir venta en taquilla.");
+        showMessage("err", data.error ?? "Error en emetre la venda a taquilla.");
         return;
       }
       setPosSelectedSeatIds([]);
       showMessage(
         "ok",
-        `Venta en taquilla emitida (${data.booking.bookingCode}) — localidades bloqueadas al instante.`
+        `Venda a taquilla emesa (${data.booking.bookingCode}) — localitats bloquejades a l'instant.`
       );
       await Promise.all([
         loadPosSeatMap(posSessionId),
@@ -683,14 +686,14 @@ export function AdminDashboardClient() {
     });
     const data = await res.json();
     if (!res.ok) {
-      showMessage("err", data.error ?? "No se pudo actualizar la reserva.");
+      showMessage("err", data.error ?? "No s'ha pogut actualitzar la reserva.");
       return;
     }
     showMessage(
       "ok",
       action === "CHECK_IN"
-        ? `Entrada ${bookingCode} validada en puerta.`
-        : `Reserva ${bookingCode} anulada y butacas liberadas.`
+        ? `Entrada ${bookingCode} validada a la porta.`
+        : `Reserva ${bookingCode} anul·lada i butaques alliberades.`
     );
     await Promise.all([
       loadPosSeatMap(posSessionId),
@@ -700,21 +703,21 @@ export function AdminDashboardClient() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-zinc-400">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-amber-400" />
-        Cargando consola privada de administración...
+      <div className="flex min-h-[50vh] items-center justify-center text-stone-400">
+        <Loader2 className="mr-2 h-5 w-5 animate-spin text-orange-400" />
+        Carregant consola privada d&apos;administració...
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Cabecera */}
+      {/* Capçalera */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-widest text-amber-400">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-widest text-orange-400">
             <Sparkles className="h-3.5 w-3.5" />
-            Modo Administrador Privado
+            Mode Administrador Privat
           </span>
           <h1 className="mt-1 text-2xl font-semibold text-white sm:text-3xl">
             {settings.cinemaName} ({settings.cinemaLocation})
@@ -722,14 +725,14 @@ export function AdminDashboardClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-950 p-1.5">
+          <div className="flex flex-wrap gap-1.5 rounded-2xl border border-stone-800 bg-[#16100d] p-1.5">
             {[
-              { id: "STATS" as const, label: "Estadísticas", icon: BarChart3 },
-              { id: "POS" as const, label: "Taquilla & QR", icon: Store },
-              { id: "MOVIES" as const, label: "Cartelera", icon: Film },
-              { id: "SESSIONS" as const, label: "Sesiones", icon: CalendarPlus },
-              { id: "BAR" as const, label: "Bar / Precios", icon: Coffee },
-              { id: "PRICES" as const, label: "Tarifas Cine", icon: Euro },
+              { id: "STATS" as const, label: "Estadístiques", icon: BarChart3 },
+              { id: "POS" as const, label: "Taquilla i QR", icon: Store },
+              { id: "MOVIES" as const, label: "Cartellera", icon: Film },
+              { id: "SESSIONS" as const, label: "Sessions", icon: CalendarPlus },
+              { id: "BAR" as const, label: "Bar / Preus", icon: Coffee },
+              { id: "PRICES" as const, label: "Tarifes", icon: Euro },
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -739,7 +742,7 @@ export function AdminDashboardClient() {
                   onClick={() => setTab(item.id)}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
                     tab === item.id
-                      ? "bg-[#ff4d00] text-white font-bold shadow-sm"
+                      ? "bg-[#ff4d00] font-bold text-white shadow-sm"
                       : "text-stone-300 hover:bg-stone-900 hover:text-white"
                   }`}
                 >
@@ -753,10 +756,10 @@ export function AdminDashboardClient() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-xs font-medium text-zinc-400 transition-colors hover:border-rose-500/40 hover:text-rose-300"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-800 bg-[#16100d] px-3 py-2.5 text-xs font-medium text-stone-400 transition-colors hover:border-rose-500/40 hover:text-rose-300"
           >
             <LogOut className="h-3.5 w-3.5" />
-            Salir
+            Sortir
           </button>
         </div>
       </div>
@@ -778,76 +781,76 @@ export function AdminDashboardClient() {
         </div>
       )}
 
-      {/* TAB 1: ESTADÍSTICAS */}
+      {/* TAB 1: ESTADÍSTIQUES */}
       {tab === "STATS" && stats && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-zinc-800 bg-[#111115] p-5">
-              <p className="text-xs uppercase tracking-wider text-zinc-400">
-                Ingresos Totales
+            <div className="rounded-2xl border border-stone-800 bg-[#16100d] p-5">
+              <p className="text-xs uppercase tracking-wider text-stone-400">
+                Ingressos Totals
               </p>
-              <p className="mt-2 font-mono text-2xl font-bold text-amber-400">
+              <p className="mt-2 font-mono text-2xl font-bold text-orange-400">
                 {formatCentsEUR(stats.kpis.totalRevenueCents)}
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-stone-500">
                 Taquilla: {formatCentsEUR(stats.kpis.ticketsRevenueCents)} · Bar:{" "}
                 {formatCentsEUR(stats.kpis.barRevenueCents)}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-zinc-800 bg-[#111115] p-5">
-              <p className="text-xs uppercase tracking-wider text-zinc-400">
-                Localidades Vendidas
+            <div className="rounded-2xl border border-stone-800 bg-[#16100d] p-5">
+              <p className="text-xs uppercase tracking-wider text-stone-400">
+                Localitats Venudes
               </p>
               <p className="mt-2 font-mono text-2xl font-bold text-white">
                 {stats.kpis.totalTicketsSold}
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                En {stats.kpis.totalBookings} operaciones confirmadas
+              <p className="mt-1 text-xs text-stone-500">
+                En {stats.kpis.totalBookings} operacions confirmades
               </p>
             </div>
 
-            <div className="rounded-2xl border border-zinc-800 bg-[#111115] p-5">
-              <p className="text-xs uppercase tracking-wider text-zinc-400">
-                Canales (Web vs Taquilla)
+            <div className="rounded-2xl border border-stone-800 bg-[#16100d] p-5">
+              <p className="text-xs uppercase tracking-wider text-stone-400">
+                Canals (Web vs Taquilla)
               </p>
               <p className="mt-2 font-mono text-2xl font-bold text-white">
                 {stats.kpis.onlineBookings} / {stats.kpis.boxOfficeBookings}
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                Online vs Venta directa en mostrador
+              <p className="mt-1 text-xs text-stone-500">
+                Online vs Venda directa a mostrador
               </p>
             </div>
 
-            <div className="rounded-2xl border border-zinc-800 bg-[#111115] p-5">
-              <p className="text-xs uppercase tracking-wider text-zinc-400">
-                Validaciones en Puerta
+            <div className="rounded-2xl border border-stone-800 bg-[#16100d] p-5">
+              <p className="text-xs uppercase tracking-wider text-stone-400">
+                Validacions a Porta
               </p>
               <p className="mt-2 font-mono text-2xl font-bold text-emerald-400">
                 {stats.kpis.checkedInBookings} / {stats.kpis.totalBookings}
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                Entradas escaneadas / validadas
+              <p className="mt-1 text-xs text-stone-500">
+                Entrades escanejades / validades
               </p>
             </div>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-            <div className="rounded-2xl border border-zinc-800 bg-[#111115] p-5">
+            <div className="rounded-2xl border border-stone-800 bg-[#16100d] p-5">
               <div className="mb-4 flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-amber-400" />
+                <TrendingUp className="h-4 w-4 text-orange-400" />
                 <h2 className="text-base font-semibold text-white">
-                  Ocupación por Pase (Sala de {stats.kpis.cinemaCapacity} plazas)
+                  Ocupació per Passi
                 </h2>
               </div>
               <div className="space-y-3">
                 {stats.sessionOccupancy.map((s) => (
                   <div key={s.id} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="truncate font-medium text-zinc-200">
+                      <span className="truncate font-medium text-stone-200">
                         {s.movieTitle} ·{" "}
-                        <span className="text-zinc-400">
-                          {new Intl.DateTimeFormat("es-ES", {
+                        <span className="text-stone-400">
+                          {new Intl.DateTimeFormat("ca-ES", {
                             weekday: "short",
                             day: "numeric",
                             hour: "2-digit",
@@ -855,13 +858,13 @@ export function AdminDashboardClient() {
                           }).format(new Date(s.startsAt))}
                         </span>
                       </span>
-                      <span className="ml-2 shrink-0 font-mono text-zinc-300">
+                      <span className="ml-2 shrink-0 font-mono text-stone-300">
                         {s.soldSeats}/{s.capacity} ({s.occupancyPct}%)
                       </span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-zinc-800">
+                    <div className="h-2 overflow-hidden rounded-full bg-stone-800">
                       <div
-                        className="h-full rounded-full bg-amber-500 transition-all"
+                        className="h-full rounded-full bg-[#ff4d00] transition-all"
                         style={{
                           width: `${Math.max(s.soldSeats > 0 ? 3 : 0, s.occupancyPct)}%`,
                         }}
@@ -873,24 +876,24 @@ export function AdminDashboardClient() {
             </div>
 
             <div className="space-y-6">
-              <div className="rounded-2xl border border-zinc-800 bg-[#111115] p-5">
+              <div className="rounded-2xl border border-stone-800 bg-[#16100d] p-5">
                 <h2 className="mb-3 text-base font-semibold text-white">
-                  Artículos Más Vendidos en Bar
+                  Articles Més Venuts al Bar
                 </h2>
                 {stats.topBarProducts.length === 0 ? (
-                  <p className="text-xs text-zinc-500">
-                    Todavía no hay ventas de bar registradas.
+                  <p className="text-xs text-stone-500">
+                    Encara no hi ha vendes de bar registrades.
                   </p>
                 ) : (
                   <ul className="space-y-2.5 text-sm">
                     {stats.topBarProducts.map((p) => (
                       <li
                         key={p.name}
-                        className="flex items-center justify-between border-b border-zinc-800/60 pb-2 last:border-0"
+                        className="flex items-center justify-between border-b border-stone-800/60 pb-2 last:border-0"
                       >
-                        <span className="text-zinc-200">{p.name}</span>
-                        <span className="font-mono text-xs text-amber-300">
-                          {p.quantity} uds · {formatCentsEUR(p.revenueCents)}
+                        <span className="text-stone-200">{p.name}</span>
+                        <span className="font-mono text-xs text-orange-300">
+                          {p.quantity} uts · {formatCentsEUR(p.revenueCents)}
                         </span>
                       </li>
                     ))}
@@ -898,24 +901,24 @@ export function AdminDashboardClient() {
                 )}
               </div>
 
-              <div className="rounded-2xl border border-zinc-800 bg-[#111115] p-5">
+              <div className="rounded-2xl border border-stone-800 bg-[#16100d] p-5">
                 <h2 className="mb-3 text-base font-semibold text-white">
-                  Alertas de Stock Bajo (&le; 15 uds)
+                  Alertes d&apos;Estoc Baix (&le; 15 uts)
                 </h2>
                 {stats.lowStockProducts.length === 0 ? (
                   <p className="text-xs text-emerald-400">
-                    Todo el inventario del ambigú tiene stock suficiente.
+                    Tot l&apos;inventari de l&apos;ambigú té prou estoc.
                   </p>
                 ) : (
                   <ul className="space-y-2 text-xs">
                     {stats.lowStockProducts.map((p) => (
                       <li
                         key={p.id}
-                        className="flex items-center justify-between rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-amber-200"
+                        className="flex items-center justify-between rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-orange-200"
                       >
                         <span>{p.name}</span>
                         <span className="font-mono font-bold">
-                          {p.stock} uds
+                          {p.stock} uts
                         </span>
                       </li>
                     ))}
@@ -927,30 +930,30 @@ export function AdminDashboardClient() {
         </div>
       )}
 
-      {/* TAB 2: TAQUILLA POS & VALIDACIÓN QR */}
+      {/* TAB 2: TAQUILLA POS & VALIDACIÓ QR */}
       {tab === "POS" && (
         <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
-          <div className="space-y-4 rounded-2xl border border-zinc-800 bg-[#111115] p-5">
+          <div className="space-y-4 rounded-2xl border border-stone-800 bg-[#16100d] p-5">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-base font-semibold text-white">
-                  Taquilla Física (Venta Directa en Mostrador)
+                  Taquilla Física (Venda Directa a Mostrador)
                 </h2>
-                <p className="text-xs text-zinc-400">
-                  Las butacas vendidas aquí bloquean la web al instante.
+                <p className="text-xs text-stone-400">
+                  Les butaques venudes aquí bloquegen la web a l&apos;instant.
                 </p>
               </div>
               <select
                 value={posSessionId}
                 onChange={(e) => setPosSessionId(e.target.value)}
-                className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                className="rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-xs text-white focus:border-orange-500 focus:outline-none"
               >
                 {sessions
                   .filter((s) => s.isActive)
                   .map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.movie.title} ·{" "}
-                      {new Intl.DateTimeFormat("es-ES", {
+                      {new Intl.DateTimeFormat("ca-ES", {
                         weekday: "short",
                         day: "numeric",
                         hour: "2-digit",
@@ -975,33 +978,33 @@ export function AdminDashboardClient() {
               }
             />
 
-            <div className="flex flex-col gap-3 border-t border-zinc-800 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 border-t border-stone-800 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <input
                 type="text"
                 value={posCustomerName}
                 onChange={(e) => setPosCustomerName(e.target.value)}
-                placeholder="Nombre / Nota taquilla"
-                className="rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none sm:w-60"
+                placeholder="Nom / Nota taquilla"
+                className="rounded-xl border border-stone-800 bg-[#0c0908] px-3.5 py-2 text-sm text-white focus:border-orange-500 focus:outline-none sm:w-60"
               />
               <button
                 type="button"
                 disabled={posSelectedSeatIds.length === 0 || posSubmitting}
                 onClick={handlePosSellTickets}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-400 disabled:opacity-40"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#ff4d00] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange-500 disabled:opacity-40"
               >
                 <Ticket className="h-4 w-4" />
-                Emitir en Taquilla ({posSelectedSeatIds.length})
+                Emetre a Taquilla ({posSelectedSeatIds.length})
               </button>
             </div>
           </div>
 
-          <div className="space-y-4 rounded-2xl border border-zinc-800 bg-[#111115] p-5">
+          <div className="space-y-4 rounded-2xl border border-stone-800 bg-[#16100d] p-5">
             <div>
               <h2 className="text-base font-semibold text-white">
-                Control de Acceso (Validación QR) y Reservas
+                Control d&apos;Accés (Validació QR) i Reserves
               </h2>
-              <p className="text-xs text-zinc-400">
-                Busca por localizador (ALH-...), nombre o correo electrónico.
+              <p className="text-xs text-stone-400">
+                Cerca per localitzador (ALH-...), nom o correu electrònic.
               </p>
             </div>
 
@@ -1013,20 +1016,20 @@ export function AdminDashboardClient() {
               className="flex gap-2"
             >
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-500" />
                 <input
                   type="text"
                   value={bookingSearch}
                   onChange={(e) => setBookingSearch(e.target.value)}
-                  placeholder="ALH-DEMO-0001 o nombre..."
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-white focus:border-amber-500 focus:outline-none"
+                  placeholder="ALH-DEMO-0001 o nom..."
+                  className="w-full rounded-xl border border-stone-800 bg-[#0c0908] py-2 pl-9 pr-3 text-sm text-white focus:border-orange-500 focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
-                className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800"
+                className="rounded-xl border border-stone-700 bg-stone-900 px-4 py-2 text-xs font-medium text-white hover:bg-stone-800"
               >
-                Buscar
+                Cercar
               </button>
             </form>
 
@@ -1042,18 +1045,18 @@ export function AdminDashboardClient() {
                 return (
                   <div
                     key={b.id}
-                    className="space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5"
+                    className="space-y-2.5 rounded-xl border border-stone-800 bg-[#0c0908]/75 p-3.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
                           <Link
                             href={`/reservas/${b.bookingCode}`}
-                            className="font-mono text-sm font-bold text-amber-300 hover:underline"
+                            className="font-mono text-sm font-bold text-orange-300 hover:underline"
                           >
                             {b.bookingCode}
                           </Link>
-                          <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300">
+                          <span className="rounded bg-stone-800 px-1.5 py-0.5 text-[10px] text-stone-300">
                             {b.paymentChannel === "BOX_OFFICE"
                               ? "Taquilla"
                               : "Web"}
@@ -1062,9 +1065,9 @@ export function AdminDashboardClient() {
                         <p className="text-xs font-medium text-white">
                           {b.customerName}
                         </p>
-                        <p className="text-[11px] text-zinc-400">
+                        <p className="text-[11px] text-stone-400">
                           {b.session.movie.title} ·{" "}
-                          {new Intl.DateTimeFormat("es-ES", {
+                          {new Intl.DateTimeFormat("ca-ES", {
                             day: "numeric",
                             month: "short",
                             hour: "2-digit",
@@ -1078,8 +1081,8 @@ export function AdminDashboardClient() {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/70 pt-2">
-                      <span className="font-mono text-[11px] text-zinc-400">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-800/70 pt-2">
+                      <span className="font-mono text-[11px] text-stone-400">
                         {ticketLabels.join(", ")}
                       </span>
 
@@ -1087,7 +1090,7 @@ export function AdminDashboardClient() {
                         {isCancelled ? (
                           <span className="inline-flex items-center gap-1 text-[11px] text-rose-400">
                             <XCircle className="h-3.5 w-3.5" />
-                            Anulada
+                            Anul·lada
                           </span>
                         ) : b.checkedInAt ? (
                           <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
@@ -1115,7 +1118,7 @@ export function AdminDashboardClient() {
                             }
                             className="rounded-lg border border-rose-500/30 px-2 py-1 text-[11px] text-rose-300 hover:bg-rose-950/50"
                           >
-                            Anular
+                            Anul·lar
                           </button>
                         )}
                       </div>
@@ -1128,7 +1131,7 @@ export function AdminDashboardClient() {
         </div>
       )}
 
-      {/* TAB 3: CARTELERA (CREAR Y EDITAR PELÍCULAS) */}
+      {/* TAB 3: CARTELLERA (CREAR, AUTOCOMPLETAR I EDITAR PEL·LÍCULES) */}
       {tab === "MOVIES" && (
         <div className="grid gap-6 lg:grid-cols-[420px_1fr]">
           <form
@@ -1138,8 +1141,8 @@ export function AdminDashboardClient() {
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-white">
                 {editingMovieId
-                  ? "Editar Película"
-                  : "Añadir Película a Cartelera"}
+                  ? "Editar Pel·lícula"
+                  : "Afegir Pel·lícula a Cartellera"}
               </h2>
               {editingMovieId && (
                 <button
@@ -1148,7 +1151,7 @@ export function AdminDashboardClient() {
                   className="inline-flex items-center gap-1 text-xs text-stone-400 hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
-                  Cancelar
+                  Cancel·lar
                 </button>
               )}
             </div>
@@ -1160,14 +1163,14 @@ export function AdminDashboardClient() {
                   required
                   value={movieTitle}
                   onChange={(e) => setMovieTitle(e.target.value)}
-                  placeholder="Título (ej. Oppenheimer, Del revés 2...)"
+                  placeholder="Títol (ex. Oppenheimer, Del revés 2...)"
                   className="min-w-0 flex-1 rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white focus:border-orange-500 focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={isAutofilling}
                   onClick={handleAutofillMovie}
-                  title="Rellenar director, duración, reparto, sinopsis y póster automáticamente"
+                  title="Omplir director, durada, repartiment, sinopsi i pòster automàticament"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-orange-500/50 bg-[#ff4d00]/20 px-3 py-2 text-xs font-semibold text-orange-200 transition-colors hover:bg-[#ff4d00] hover:text-white disabled:opacity-50"
                 >
                   {isAutofilling ? (
@@ -1179,8 +1182,8 @@ export function AdminDashboardClient() {
                 </button>
               </div>
               <p className="text-[11px] text-stone-400">
-                Escribe un título y pulsa <strong>Autocompletar</strong> para
-                rellenar la ficha automáticamente (o edita cualquier campo).
+                Escriu un títol i prem <strong>Autocompletar</strong> per omplir
+                la fitxa automàticament (o edita qualsevol camp).
               </p>
             </div>
 
@@ -1188,7 +1191,7 @@ export function AdminDashboardClient() {
               type="text"
               value={movieOriginalTitle}
               onChange={(e) => setMovieOriginalTitle(e.target.value)}
-              placeholder="Título original / año (opcional)"
+              placeholder="Títol original / any (opcional)"
               className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
             />
             <div className="grid grid-cols-2 gap-3">
@@ -1197,7 +1200,7 @@ export function AdminDashboardClient() {
                 required
                 value={movieGenre}
                 onChange={(e) => setMovieGenre(e.target.value)}
-                placeholder="Género"
+                placeholder="Gènere"
                 className="rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
               <input
@@ -1206,7 +1209,7 @@ export function AdminDashboardClient() {
                 required
                 value={movieDuration}
                 onChange={(e) => setMovieDuration(e.target.value)}
-                placeholder="Minutos"
+                placeholder="Minuts"
                 className="rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
             </div>
@@ -1216,7 +1219,7 @@ export function AdminDashboardClient() {
                 required
                 value={movieRating}
                 onChange={(e) => setMovieRating(e.target.value)}
-                placeholder="Calificación (TP, +12)"
+                placeholder="Qualificació (TP, +12)"
                 className="rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
               <input
@@ -1232,7 +1235,7 @@ export function AdminDashboardClient() {
               type="text"
               value={movieCast}
               onChange={(e) => setMovieCast(e.target.value)}
-              placeholder="Reparto principal"
+              placeholder="Repartiment principal"
               className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
             />
             <div className="flex items-center gap-3">
@@ -1240,13 +1243,13 @@ export function AdminDashboardClient() {
                 type="url"
                 value={moviePosterUrl}
                 onChange={(e) => setMoviePosterUrl(e.target.value)}
-                placeholder="URL del póster (https://...)"
+                placeholder="URL del pòster (https://...)"
                 className="min-w-0 flex-1 rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
               {moviePosterUrl && (
                 <img
                   src={moviePosterUrl}
-                  alt="Vista previa póster"
+                  alt="Vista prèvia pòster"
                   className="h-12 w-9 shrink-0 rounded border border-stone-700 object-cover"
                 />
               )}
@@ -1256,7 +1259,7 @@ export function AdminDashboardClient() {
               rows={3}
               value={movieSynopsis}
               onChange={(e) => setMovieSynopsis(e.target.value)}
-              placeholder="Sinopsis..."
+              placeholder="Sinopsi..."
               className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
             />
             <button
@@ -1266,31 +1269,31 @@ export function AdminDashboardClient() {
               {editingMovieId ? (
                 <>
                   <Save className="h-4 w-4" />
-                  Guardar Cambios
+                  Desar Canvis
                 </>
               ) : (
                 <>
                   <Plus className="h-4 w-4" />
-                  Añadir Película
+                  Afegir Pel·lícula
                 </>
               )}
             </button>
           </form>
 
-          <div className="space-y-3 rounded-2xl border border-zinc-800 bg-[#111115] p-5">
+          <div className="space-y-3 rounded-2xl border border-stone-800 bg-[#16100d] p-5">
             <h2 className="text-base font-semibold text-white">
-              Catálogo de Películas ({movies.length})
+              Catàleg de Pel·lícules ({movies.length})
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {movies.map((m) => (
                 <div
                   key={m.id}
-                  className="flex gap-3.5 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5"
+                  className="flex gap-3.5 rounded-xl border border-stone-800 bg-[#0c0908]/75 p-3.5"
                 >
                   <img
                     src={m.posterUrl}
                     alt={m.title}
-                    className="h-28 w-20 shrink-0 rounded-lg border border-zinc-800 object-cover"
+                    className="h-28 w-20 shrink-0 rounded-lg border border-stone-800 object-cover"
                   />
                   <div className="flex flex-1 flex-col justify-between">
                     <div>
@@ -1298,21 +1301,21 @@ export function AdminDashboardClient() {
                         <h3 className="text-sm font-semibold text-white">
                           {m.title}
                         </h3>
-                        <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
+                        <span className="rounded bg-stone-800 px-1.5 py-0.5 font-mono text-[10px] text-orange-300">
                           {m.rating}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-xs text-stone-400">
                         {m.genre} · {m.durationMinutes} min
                       </p>
-                      <p className="text-[11px] text-zinc-500">{m.director}</p>
+                      <p className="text-[11px] text-stone-500">{m.director}</p>
                     </div>
 
                     <div className="mt-3 flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => startEditMovie(m)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 px-2.5 py-1 text-xs text-zinc-200 hover:bg-zinc-800"
+                        className="inline-flex items-center gap-1 rounded-lg border border-stone-700 px-2.5 py-1 text-xs text-stone-200 hover:bg-stone-800"
                       >
                         <Pencil className="h-3 w-3" />
                         Editar
@@ -1323,7 +1326,7 @@ export function AdminDashboardClient() {
                         className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
                           m.isActive
                             ? "bg-emerald-500/15 text-emerald-300"
-                            : "bg-zinc-800 text-zinc-400"
+                            : "bg-stone-800 text-stone-400"
                         }`}
                       >
                         {m.isActive ? "Activa" : "Oculta"}
@@ -1337,28 +1340,30 @@ export function AdminDashboardClient() {
         </div>
       )}
 
-      {/* TAB 4: PROGRAMACIÓN DE SESIONES */}
+      {/* TAB 4: PROGRAMACIÓ DE SESSIONS */}
       {tab === "SESSIONS" && (
         <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
           <form
             onSubmit={handleCreateSession}
-            className="h-fit space-y-4 rounded-2xl border border-zinc-800 bg-[#111115] p-5"
+            className="h-fit space-y-4 rounded-2xl border border-stone-800 bg-[#16100d] p-5"
           >
             <h2 className="text-base font-semibold text-white">
-              Programar Nuevo Pase
+              Programar Nou Passi
             </h2>
-            <p className="text-xs text-zinc-400">
-              Admite pases habituales (V–L) y sesiones especiales cualquier día
-              de la semana.
+            <p className="text-xs text-stone-400">
+              Admet sessions habituals (Dv–Dl) i passis especials qualsevol dia
+              de la setmana.
             </p>
 
             <div>
-              <label className="mb-1 block text-xs text-zinc-300">Película</label>
+              <label className="mb-1 block text-xs text-stone-300">
+                Pel·lícula
+              </label>
               <select
                 required
                 value={newSessionMovieId}
                 onChange={(e) => setNewSessionMovieId(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               >
                 {movies.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -1369,41 +1374,47 @@ export function AdminDashboardClient() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-zinc-300">
-                Fecha y hora de inicio
+              <label className="mb-1 block text-xs text-stone-300">
+                Data i hora d&apos;inici
               </label>
               <input
                 type="datetime-local"
                 required
                 value={newSessionDateTime}
                 onChange={(e) => handleSessionDateChange(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs text-zinc-300">Tarifa</label>
+                <label className="mb-1 block text-xs text-stone-300">
+                  Tarifa
+                </label>
                 <select
                   value={newSessionTariff}
                   onChange={(e) =>
                     setNewSessionTariff(e.target.value as TariffKind)
                   }
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-xs text-white"
                 >
                   <option value="GENERAL">
                     General ({formatCentsEUR(settings.generalPriceCents)})
                   </option>
                   <option value="SPECTATOR_DAY">
-                    Día Espectador ({formatCentsEUR(settings.spectatorDayPriceCents)})
+                    Dia Espectador (
+                    {formatCentsEUR(settings.spectatorDayPriceCents)})
                   </option>
                   <option value="SPECIAL">
-                    Sesión Especial ({formatCentsEUR(settings.specialPriceCents)})
+                    Sessió Especial (
+                    {formatCentsEUR(settings.specialPriceCents)})
                   </option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-300">Tipo</label>
+                <label className="mb-1 block text-xs text-stone-300">
+                  Tipus
+                </label>
                 <select
                   value={newSessionKind}
                   onChange={(e) =>
@@ -1411,60 +1422,60 @@ export function AdminDashboardClient() {
                       e.target.value as AdminSession["sessionKind"]
                     )
                   }
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-xs text-white"
                 >
                   <option value="REGULAR">Habitual</option>
-                  <option value="EXTRAORDINARY">Extraordinaria</option>
+                  <option value="EXTRAORDINARY">Extraordinària</option>
                   <option value="MATINEE">Matinal</option>
-                  <option value="LATE_NIGHT">Sesión Golfa</option>
+                  <option value="LATE_NIGHT">Sessió Golfa</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-zinc-300">
-                Idioma / Formato
+              <label className="mb-1 block text-xs text-stone-300">
+                Idioma / Format
               </label>
               <select
                 value={newSessionFormat}
                 onChange={(e) => setNewSessionFormat(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               >
-                <option value="2D Castellano">2D Castellano</option>
                 <option value="2D Català (Subt.)">2D Català (Subt.)</option>
-                <option value="2D VOSE (Inglés)">2D VOSE (Inglés)</option>
+                <option value="2D Castellà">2D Castellà</option>
+                <option value="2D VOSE (Anglès)">2D VOSE (Anglès)</option>
               </select>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-zinc-300">
+              <label className="mb-1 block text-xs text-stone-300">
                 Nota opcional
               </label>
               <input
                 type="text"
                 value={newSessionNotes}
                 onChange={(e) => setNewSessionNotes(e.target.value)}
-                placeholder="Ej. Pase especial con coloquio"
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                placeholder="Ex. Passi especial amb col·loqui"
+                className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
             </div>
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff4d00] px-4 py-2.5 text-sm font-bold text-white hover:bg-orange-500"
             >
               <Plus className="h-4 w-4" />
-              Añadir Sesión a Sala Única
+              Afegir Sessió a la Sala
             </button>
           </form>
 
-          <div className="space-y-3 rounded-2xl border border-zinc-800 bg-[#111115] p-5">
+          <div className="space-y-3 rounded-2xl border border-stone-800 bg-[#16100d] p-5">
             <h2 className="text-base font-semibold text-white">
-              Calendario de Sesiones ({sessions.length})
+              Calendari de Sessions ({sessions.length})
             </h2>
-            <p className="text-xs text-zinc-400">
-              Haz clic en la etiqueta de tarifa de cualquier sesión para cambiar
-              entre General, Día del Espectador y Sesión Especial.
+            <p className="text-xs text-stone-400">
+              Fes clic a l&apos;etiqueta de tarifa per canviar entre General, Dia
+              de l&apos;Espectador i Sessió Especial.
             </p>
             <div className="space-y-2.5">
               {sessions.map((s) => (
@@ -1472,8 +1483,8 @@ export function AdminDashboardClient() {
                   key={s.id}
                   className={`flex flex-col justify-between gap-3 rounded-xl border p-3.5 sm:flex-row sm:items-center ${
                     s.isActive
-                      ? "border-zinc-800 bg-zinc-950/70"
-                      : "border-zinc-900 bg-zinc-950/30 opacity-50"
+                      ? "border-stone-800 bg-[#0c0908]/75"
+                      : "border-stone-900 bg-[#0c0908]/30 opacity-50"
                   }`}
                 >
                   <div>
@@ -1481,22 +1492,22 @@ export function AdminDashboardClient() {
                       <span className="font-medium text-white">
                         {s.movie.title}
                       </span>
-                      <span className="rounded bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
+                      <span className="rounded bg-stone-800 px-2 py-0.5 text-[10px] text-stone-300">
                         {s.format}
                       </span>
-                      <span className="rounded bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-400">
+                      <span className="rounded bg-stone-800 px-2 py-0.5 text-[10px] text-stone-400">
                         {s.sessionKind}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      {new Intl.DateTimeFormat("es-ES", {
+                    <p className="mt-1 text-xs text-stone-400">
+                      {new Intl.DateTimeFormat("ca-ES", {
                         weekday: "long",
                         day: "numeric",
                         month: "short",
                         hour: "2-digit",
                         minute: "2-digit",
                       }).format(new Date(s.startsAt))}{" "}
-                      · Ocupación: {s.occupancy.occupiedCount}/
+                      · Ocupació: {s.occupancy.occupiedCount}/
                       {s.occupancy.totalCount}
                     </p>
                   </div>
@@ -1510,7 +1521,7 @@ export function AdminDashboardClient() {
                           ? "bg-emerald-500/15 text-emerald-300"
                           : s.tariffType === "SPECIAL"
                             ? "bg-purple-500/15 text-purple-200"
-                            : "bg-amber-500/15 text-amber-300"
+                            : "bg-orange-500/15 text-orange-300"
                       }`}
                     >
                       {TARIFF_LABELS[s.tariffType]} (
@@ -1519,8 +1530,8 @@ export function AdminDashboardClient() {
                     <button
                       type="button"
                       onClick={() => handleDeleteOrDisableSession(s)}
-                      className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:border-rose-500/40 hover:text-rose-300"
-                      title="Eliminar o desactivar sesión"
+                      className="rounded-lg border border-stone-800 p-1.5 text-stone-400 hover:border-rose-500/40 hover:text-rose-300"
+                      title="Eliminar o desactivar sessió"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -1532,26 +1543,26 @@ export function AdminDashboardClient() {
         </div>
       )}
 
-      {/* TAB 5: BAR / AMBIGÚ (PRECIOS Y STOCK) */}
+      {/* TAB 5: BAR / AMBIGÚ */}
       {tab === "BAR" && (
         <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
           <form
             onSubmit={handleCreateProduct}
-            className="h-fit space-y-3.5 rounded-2xl border border-zinc-800 bg-[#111115] p-5"
+            className="h-fit space-y-3.5 rounded-2xl border border-stone-800 bg-[#16100d] p-5"
           >
             <h2 className="text-base font-semibold text-white">
-              Nuevo Producto Individual
+              Nou Producte Individual
             </h2>
-            <p className="text-xs text-zinc-400">
-              Artículos unitarios de ambigú (sin combos).
+            <p className="text-xs text-stone-400">
+              Articles unitaris d&apos;ambigú (sense combos).
             </p>
             <input
               type="text"
               required
               value={newProductName}
               onChange={(e) => setNewProductName(e.target.value)}
-              placeholder="Ej. Bolsa única palomitas"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+              placeholder="Ex. Bossa única crispetes"
+              className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
             />
             <select
               value={newProductCategory}
@@ -1560,12 +1571,12 @@ export function AdminDashboardClient() {
                   e.target.value as AdminProduct["category"]
                 )
               }
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
             >
-              <option value="POPCORN">Palomitas</option>
-              <option value="DRINK">Bebida / Cerveza / Agua</option>
-              <option value="CANDY">Chuches</option>
-              <option value="SNACK">Snack pequeño</option>
+              <option value="POPCORN">Crispetes</option>
+              <option value="DRINK">Beguda / Cervesa / Aigua</option>
+              <option value="CANDY">Llaminadures</option>
+              <option value="SNACK">Snack petit</option>
             </select>
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -1573,8 +1584,8 @@ export function AdminDashboardClient() {
                 required
                 value={newProductPriceEur}
                 onChange={(e) => setNewProductPriceEur(e.target.value)}
-                placeholder="Precio EUR (2.00)"
-                className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                placeholder="Preu EUR (2.00)"
+                className="rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
               <input
                 type="number"
@@ -1582,32 +1593,32 @@ export function AdminDashboardClient() {
                 required
                 value={newProductStock}
                 onChange={(e) => setNewProductStock(e.target.value)}
-                placeholder="Stock inicial"
-                className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                placeholder="Estoc inicial"
+                className="rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
             </div>
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff4d00] px-4 py-2.5 text-sm font-bold text-white hover:bg-orange-500"
             >
               <Plus className="h-4 w-4" />
-              Añadir al Bar
+              Afegir al Bar
             </button>
           </form>
 
-          <div className="space-y-3 rounded-2xl border border-zinc-800 bg-[#111115] p-5">
+          <div className="space-y-3 rounded-2xl border border-stone-800 bg-[#16100d] p-5">
             <h2 className="text-base font-semibold text-white">
-              Precios y Stock del Bar ({products.length} artículos)
+              Preus i Estoc del Bar ({products.length} articles)
             </h2>
             <div className="space-y-2.5">
               {products.map((p) => (
                 <div
                   key={p.id}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5 lg:flex-row lg:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-stone-800 bg-[#0c0908]/75 p-3.5 lg:flex-row lg:items-center"
                 >
                   <div>
                     <span className="font-medium text-white">{p.name}</span>
-                    <p className="text-xs text-zinc-500">{p.description}</p>
+                    <p className="text-xs text-stone-500">{p.description}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -1621,16 +1632,16 @@ export function AdminDashboardClient() {
                             [p.id]: e.target.value,
                           }))
                         }
-                        className="w-20 rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1 text-right font-mono text-xs text-amber-300"
-                        aria-label={`Precio de ${p.name}`}
+                        className="w-20 rounded-lg border border-stone-700 bg-stone-900 px-2 py-1 text-right font-mono text-xs text-orange-300"
+                        aria-label={`Preu de ${p.name}`}
                       />
-                      <span className="text-xs text-zinc-400">€</span>
+                      <span className="text-xs text-stone-400">€</span>
                       <button
                         type="button"
                         onClick={() => handleSaveProductPrice(p.id)}
-                        className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[11px] font-medium text-amber-300 hover:bg-amber-500/20"
+                        className="rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 py-1 text-[11px] font-medium text-orange-300 hover:bg-orange-500/20"
                       >
-                        Guardar
+                        Desar
                       </button>
                     </div>
 
@@ -1638,22 +1649,22 @@ export function AdminDashboardClient() {
                       className={`rounded-lg px-2.5 py-1 font-mono text-xs font-semibold ${
                         p.stock <= 10
                           ? "bg-rose-500/15 text-rose-300"
-                          : "bg-zinc-800 text-zinc-200"
+                          : "bg-stone-800 text-stone-200"
                       }`}
                     >
-                      Stock: {p.stock}
+                      Estoc: {p.stock}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleAdjustStock(p.id, -1)}
-                      className="rounded-lg border border-zinc-800 px-2 py-1 font-mono text-xs text-zinc-300 hover:bg-zinc-800"
+                      className="rounded-lg border border-stone-800 px-2 py-1 font-mono text-xs text-stone-300 hover:bg-stone-800"
                     >
                       -1
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAdjustStock(p.id, 10)}
-                      className="rounded-lg border border-zinc-800 px-2 py-1 font-mono text-xs text-amber-300 hover:bg-zinc-800"
+                      className="rounded-lg border border-stone-800 px-2 py-1 font-mono text-xs text-orange-300 hover:bg-stone-800"
                     >
                       +10
                     </button>
@@ -1663,10 +1674,10 @@ export function AdminDashboardClient() {
                       className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
                         p.isAvailable
                           ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-zinc-800 text-zinc-400"
+                          : "bg-stone-800 text-stone-400"
                       }`}
                     >
-                      {p.isAvailable ? "Visible" : "Oculto"}
+                      {p.isAvailable ? "Visible" : "Ocult"}
                     </button>
                   </div>
                 </div>
@@ -1676,52 +1687,52 @@ export function AdminDashboardClient() {
         </div>
       )}
 
-      {/* TAB 6: TARIFAS GLOBALES DEL CINE */}
+      {/* TAB 6: TARIFES GLOBALS DEL CINEMA */}
       {tab === "PRICES" && (
         <form
           onSubmit={handleSaveGlobalSettings}
-          className="max-w-2xl space-y-5 rounded-2xl border border-zinc-800 bg-[#111115] p-6"
+          className="max-w-2xl space-y-5 rounded-2xl border border-stone-800 bg-[#16100d] p-6"
         >
           <div>
             <h2 className="text-lg font-semibold text-white">
-              Tarifas Oficiales e Identidad del Cine
+              Tarifes Oficials i Identitat del Cinema
             </h2>
-            <p className="mt-1 text-xs text-zinc-400">
-              Modifica aquí los precios base de las entradas. Puedes aplicarlos
-              automáticamente a todas las sesiones futuras activas.
+            <p className="mt-1 text-xs text-stone-400">
+              Modifica aquí els preus base de les entrades. Pots aplicar-los
+              automàticament a totes les sessions futures actives.
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs text-zinc-300">
-                Nombre del cine
+              <label className="mb-1.5 block text-xs text-stone-300">
+                Nom del cinema
               </label>
               <input
                 type="text"
                 required
                 value={cinemaNameInput}
                 onChange={(e) => setCinemaNameInput(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3.5 py-2.5 text-sm text-white"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs text-zinc-300">
-                Población / Ubicación
+              <label className="mb-1.5 block text-xs text-stone-300">
+                Població / Ubicació
               </label>
               <input
                 type="text"
                 required
                 value={cinemaLocationInput}
                 onChange={(e) => setCinemaLocationInput(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3.5 py-2.5 text-sm text-white"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1.5 block text-xs text-zinc-300">
+              <label className="mb-1.5 block text-xs text-stone-300">
                 Entrada General (€)
               </label>
               <input
@@ -1729,67 +1740,67 @@ export function AdminDashboardClient() {
                 required
                 value={generalPriceInput}
                 onChange={(e) => setGeneralPriceInput(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 font-mono text-sm text-white"
+                className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3.5 py-2.5 font-mono text-sm text-white"
               />
             </div>
             <div>
               <label className="mb-1.5 block text-xs text-emerald-300">
-                Día del Espectador (€)
+                Dia de l&apos;Espectador (€)
               </label>
               <input
                 type="text"
                 required
                 value={spectatorPriceInput}
                 onChange={(e) => setSpectatorPriceInput(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 font-mono text-sm text-emerald-300"
+                className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3.5 py-2.5 font-mono text-sm text-emerald-300"
               />
             </div>
             <div>
               <label className="mb-1.5 block text-xs text-purple-300">
-                Sesión Especial (€)
+                Sessió Especial (€)
               </label>
               <input
                 type="text"
                 required
                 value={specialPriceInput}
                 onChange={(e) => setSpecialPriceInput(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 font-mono text-sm text-purple-200"
+                className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3.5 py-2.5 font-mono text-sm text-purple-200"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs text-zinc-300">
-              Día semanal habitual del Día del Espectador
+            <label className="mb-1.5 block text-xs text-stone-300">
+              Dia setmanal habitual del Dia de l&apos;Espectador
             </label>
             <select
               value={spectatorDayInput}
               onChange={(e) => setSpectatorDayInput(e.target.value)}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white sm:w-64"
+              className="w-full rounded-xl border border-stone-800 bg-[#0c0908] px-3.5 py-2.5 text-sm text-white sm:w-64"
             >
-              <option value="1">Lunes</option>
-              <option value="2">Martes</option>
-              <option value="3">Miércoles</option>
-              <option value="4">Jueves</option>
+              <option value="1">Dilluns</option>
+              <option value="2">Dimarts</option>
+              <option value="3">Dimecres</option>
+              <option value="4">Dijous</option>
             </select>
           </div>
 
-          <label className="flex items-center gap-2.5 text-xs text-zinc-300">
+          <label className="flex items-center gap-2.5 text-xs text-stone-300">
             <input
               type="checkbox"
               checked={applyPricesToActive}
               onChange={(e) => setApplyPricesToActive(e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-700 bg-zinc-950 accent-amber-500"
+              className="h-4 w-4 rounded border-stone-700 bg-[#0c0908] accent-[#ff4d00]"
             />
-            Actualizar también el precio de las sesiones futuras ya programadas
+            Actualitzar també el preu de les sessions futures ja programades
           </label>
 
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#ff4d00] px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-500"
           >
             <Save className="h-4 w-4" />
-            Guardar Tarifas y Ajustes
+            Desar Tarifes i Ajustos
           </button>
         </form>
       )}

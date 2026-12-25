@@ -31,21 +31,21 @@ export async function POST(request: NextRequest) {
 
     if (!sessionId || !lockToken) {
       return NextResponse.json(
-        { error: "Faltan identificadores de sesión o token de bloqueo." },
+        { error: "Falten identificadors de sessió o token de bloqueig." },
         { status: 400 }
       );
     }
 
     if (seatIds.length === 0) {
       return NextResponse.json(
-        { error: "Selecciona al menos una localidad antes de continuar." },
+        { error: "Selecciona com a mínim una localitat abans de continuar." },
         { status: 400 }
       );
     }
 
     if (seatIds.length > MAX_SEATS_PER_LOCK) {
       return NextResponse.json(
-        { error: `Máximo ${MAX_SEATS_PER_LOCK} localidades por reserva online.` },
+        { error: `Màxim ${MAX_SEATS_PER_LOCK} localitats per reserva online.` },
         { status: 400 }
       );
     }
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       });
 
       if (!session || !session.isActive) {
-        throw new LockConflictError("La sesión ya no está disponible.", 404);
+        throw new LockConflictError("La sessió ja no està disponible.", 404);
       }
 
       // 1. Limpiar bloqueos caducados en esta sesión
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
         select: { id: true, code: true },
       });
       if (seats.length !== seatIds.length) {
-        throw new LockConflictError("Alguna localidad seleccionada no es válida.", 400);
+        throw new LockConflictError("Alguna localitat seleccionada no és vàlida.", 400);
       }
 
       // 3. Verificar que ninguna esté ya vendida en una reserva confirmada
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
       if (alreadyBooked.length > 0) {
         const codes = alreadyBooked.map((b) => b.seat?.code ?? b.label).join(", ");
         throw new LockConflictError(
-          `Las localidades ${codes} acaban de ser vendidas. Elige otras disponibles.`,
+          `Les localitats ${codes} acaben de ser venudes. Tria'n d'altres disponibles.`,
           409
         );
       }
@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
       if (conflictingLocks.length > 0) {
         const codes = conflictingLocks.map((l) => l.seat.code).join(", ");
         throw new LockConflictError(
-          `Las localidades ${codes} están temporalmente bloqueadas por otro espectador.`,
+          `Les localitats ${codes} estan temporalment bloquejades per un altre espectador.`,
           409
         );
       }

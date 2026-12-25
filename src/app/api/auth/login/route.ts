@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
 
     if (!password || !verifyAdminPassword(password)) {
       return NextResponse.json(
-        { error: "Contraseña incorrecta." },
+        { error: "Contrasenya incorrecta." },
         { status: 401 }
       );
     }
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     return response;
   } catch {
     return NextResponse.json(
-      { error: "No se pudo procesar el inicio de sesión." },
+      { error: "No s'ha pogut processar l'inici de sessió." },
       { status: 400 }
     );
   }

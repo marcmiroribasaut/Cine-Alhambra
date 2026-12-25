@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
 
     if (!sessionId || seatIds.length === 0) {
       return NextResponse.json(
-        { error: "Debes seleccionar una sesión y al menos una localidad." },
+        { error: "Has de seleccionar una sessió i com a mínim una localitat." },
         { status: 400 }
       );
     }
@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
       }
       if (!customerName || !customerEmail || !customerEmail.includes("@")) {
         return NextResponse.json(
-          { error: "Introduce un nombre y correo electrónico válidos." },
+          { error: "Introdueix un nom i correu electrònic vàlids." },
           { status: 400 }
         );
       }
@@ -159,7 +159,7 @@ export async function POST(request: NextRequest) {
       });
 
       if (!session || !session.isActive) {
-        throw new BookingError("La sesión seleccionada no está activa.", 404);
+        throw new BookingError("La sessió seleccionada no està activa.", 404);
       }
 
       // Purgar bloqueos expirados
@@ -171,7 +171,7 @@ export async function POST(request: NextRequest) {
         orderBy: { sortOrder: "asc" },
       });
       if (seats.length !== seatIds.length) {
-        throw new BookingError("Alguna localidad no existe en el plano de sala.", 400);
+        throw new BookingError("Alguna localitat no existeix al plànol de la sala.", 400);
       }
 
       // Comprobar que no estén vendidas
@@ -186,7 +186,7 @@ export async function POST(request: NextRequest) {
       if (existingTickets.length > 0) {
         const codes = existingTickets.map((t) => t.seat?.code ?? t.label).join(", ");
         throw new BookingError(
-          `Las localidades ${codes} ya han sido vendidas.`,
+          `Les localitats ${codes} ja han estat venudes.`,
           409
         );
       }
@@ -204,7 +204,7 @@ export async function POST(request: NextRequest) {
 
         if (activeUserLocks.length !== seatIds.length) {
           throw new BookingError(
-            "Tu bloqueo temporal de 5 minutos ha caducado o ya no cubre todas las butacas seleccionadas.",
+            "El teu bloqueig temporal de 5 minuts ha caducat o ja no cobreix totes les butaques seleccionades.",
             409
           );
         }
@@ -221,7 +221,7 @@ export async function POST(request: NextRequest) {
         if (activeOnlineLocks.length > 0) {
           const codes = activeOnlineLocks.map((l) => l.seat.code).join(", ");
           throw new BookingError(
-            `Localidades ${codes} bloqueadas temporalmente por una compra web en curso.`,
+            `Localitats ${codes} bloquejades temporalment per una compra web en curs.`,
             409
           );
         }

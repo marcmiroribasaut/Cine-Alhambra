@@ -75,7 +75,7 @@ export async function requireAdminApi(): Promise<NextResponse | null> {
   const ok = await isAdminAuthenticated();
   if (!ok) {
     return NextResponse.json(
-      { error: "Acceso restringido. Inicia sesión como administrador." },
+      { error: "Accés restringit. Inicia sessió com a administrador." },
       { status: 401 }
     );
   }
