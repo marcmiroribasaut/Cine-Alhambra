@@ -11,37 +11,21 @@ import {
   TariffType,
 } from "@prisma/client";
 import { generateAuditoriumSeats, CINEMA_CAPACITY } from "../src/lib/cinema-layout";
+import { getCinemaWeekBounds } from "../src/lib/cinema-weeks";
 import { DEFAULT_TARIFF_PRICES_CENTS } from "../src/lib/pricing";
 
 const prisma = new PrismaClient();
 
-function addDaysAtTime(baseDate: Date, daysOffset: number, hour: number, minute: number): Date {
+function addDaysAtTime(
+  baseDate: Date,
+  daysOffset: number,
+  hour: number,
+  minute: number
+): Date {
   const d = new Date(baseDate);
   d.setDate(d.getDate() + daysOffset);
   d.setHours(hour, minute, 0, 0);
   return d;
-}
-
-function getAnchorFriday(reference: Date): Date {
-  const anchor = new Date(reference);
-  anchor.setHours(0, 0, 0, 0);
-  const day = anchor.getDay();
-  if (day === 5) return anchor;
-  if (day === 6) {
-    anchor.setDate(anchor.getDate() - 1);
-    return anchor;
-  }
-  if (day === 0) {
-    anchor.setDate(anchor.getDate() - 2);
-    return anchor;
-  }
-  if (day === 1) {
-    anchor.setDate(anchor.getDate() - 3);
-    return anchor;
-  }
-  const diffToFriday = 5 - day;
-  anchor.setDate(anchor.getDate() + diffToFriday);
-  return anchor;
 }
 
 async function seedSettings() {
@@ -65,7 +49,7 @@ async function seedSettings() {
       spectatorDayOfWeek: 1,
     },
   });
-  console.log("✓ Configuración de Cine Alhambra (La Garriga) inicializada.");
+  console.log("✓ Configuració de Cine Alhambra (La Garriga) inicialitzada.");
 }
 
 async function seedSeats() {
@@ -106,55 +90,58 @@ async function seedSeats() {
   if (count !== CINEMA_CAPACITY) {
     throw new Error(`Expected ${CINEMA_CAPACITY} seats in DB, found ${count}`);
   }
-  console.log(`✓ ${count} localidades físicas sincronizadas (253 butacas + 4 PMR).`);
+  console.log(`✓ ${count} localitats físiques sincronitzades.`);
 }
 
 async function seedMovies() {
   const moviesData = [
     {
-      title: "Vértigo (De entre los muertos)",
+      title: "Vertigen (D'entre els morts)",
       slug: "vertigo-de-entre-los-muertos",
       originalTitle: "Vertigo (1958)",
       synopsis:
-        "Scottie Ferguson, un exdetective de San Francisco que sufre vértigo tras un accidente en servicio, es contratado por un antiguo compañero para vigilar a su esposa Madeleine, obsesionada con el pasado de su bisabuela.",
+        "Scottie Ferguson, un exdetectiu de San Francisco que pateix vertigen després d'un accident en servei, és contractat per un antic company per vigilar la seva esposa Madeleine, obsessionada pel passat de la seva besàvia.",
       durationMinutes: 128,
-      genre: "Suspense / Thriller Psicológico",
+      genre: "Suspens / Thriller Psicològic",
       rating: "+12",
       director: "Alfred Hitchcock",
       cast: "James Stewart, Kim Novak, Barbara Bel Geddes",
-      posterUrl: "https://image.tmdb.org/t/p/w500/15uOEfqBNTVtDUT7hGBVCka0rZz.jpg",
+      posterUrl:
+        "https://image.tmdb.org/t/p/w500/15uOEfqBNTVtDUT7hGBVCka0rZz.jpg",
       backdropUrl: null,
       releaseDate: new Date("1958-05-09T00:00:00Z"),
       isActive: true,
     },
     {
-      title: "La ventana indiscreta",
+      title: "La finestra indiscreta",
       slug: "la-ventana-indiscreta",
       originalTitle: "Rear Window (1954)",
       synopsis:
-        "Inmovilizado en su apartamento de Greenwich Village con una pierna escayolada, el fotógrafo L. B. Jefferies ocupa el verano observando a sus vecinos del patio interior hasta sospechar que uno de ellos ha cometido un crimen.",
+        "Immobilitzat al seu apartament de Greenwich Village amb una cama enguixada, el fotògraf L. B. Jefferies passa l'estiu observant els veïns del pati interior fins a sospitar que un d'ells ha comès un crim.",
       durationMinutes: 112,
-      genre: "Misterio / Suspense",
+      genre: "Misteri / Suspens",
       rating: "+12",
       director: "Alfred Hitchcock",
       cast: "James Stewart, Grace Kelly, Wendell Corey, Thelma Ritter",
-      posterUrl: "https://image.tmdb.org/t/p/w500/zGs5tZOlvc9cprdcU6kDOVNpujf.jpg",
+      posterUrl:
+        "https://image.tmdb.org/t/p/w500/zGs5tZOlvc9cprdcU6kDOVNpujf.jpg",
       backdropUrl: null,
       releaseDate: new Date("1954-09-01T00:00:00Z"),
       isActive: true,
     },
     {
-      title: "Psicosis",
+      title: "Psicosi",
       slug: "psicosis",
       originalTitle: "Psycho (1960)",
       synopsis:
-        "Tras huir de Phoenix con un dinero robado de su empresa, Marion Crane se refugia durante una noche lluviosa en el apartado Motel Bates, regentado por el inquietante y reservado Norman Bates.",
+        "Després de fugir de Phoenix amb uns diners robats de la seva empresa, la Marion Crane es refugia durant una nit plujosa a l'apartat Motel Bates, regentat per l'inquietant i reservat Norman Bates.",
       durationMinutes: 109,
-      genre: "Terror / Suspense Clásico",
+      genre: "Terror / Suspens Clàssic",
       rating: "+16",
       director: "Alfred Hitchcock",
       cast: "Anthony Perkins, Janet Leigh, Vera Miles, John Gavin",
-      posterUrl: "https://image.tmdb.org/t/p/w500/yz4QVqPx3h1hD1DfqqQkCq3rmxW.jpg",
+      posterUrl:
+        "https://image.tmdb.org/t/p/w500/yz4QVqPx3h1hD1DfqqQkCq3rmxW.jpg",
       backdropUrl: null,
       releaseDate: new Date("1960-09-08T00:00:00Z"),
       isActive: true,
@@ -164,9 +151,9 @@ async function seedMovies() {
       slug: "la-soga",
       originalTitle: "Rope (1948)",
       synopsis:
-        "Dos brillantes jóvenes estrangulan a un compañero de universidad como ejercicio intelectual de superioridad y esconden el cuerpo en un arcón en mitad del salón, justo antes de recibir en una cena a los padres y a su antiguo profesor.",
+        "Dos joves brillants estrangulen un company d'universitat com a exercici intel·lectual de superioritat i amaguen el cos en un bagul al mig del saló, just abans de rebre en un sopar els pares i el seu antic professor.",
       durationMinutes: 80,
-      genre: "Drama / Thriller en plano secuencia",
+      genre: "Drama / Thriller en pla seqüència",
       rating: "+12",
       director: "Alfred Hitchcock",
       cast: "James Stewart, John Dall, Farley Granger, Joan Chandler",
@@ -177,7 +164,10 @@ async function seedMovies() {
     },
   ];
 
-  const movies: Record<string, { id: string; durationMinutes: number; title: string }> = {};
+  const movies: Record<
+    string,
+    { id: string; durationMinutes: number; title: string }
+  > = {};
 
   for (const data of moviesData) {
     const movie = await prisma.movie.upsert({
@@ -192,67 +182,70 @@ async function seedMovies() {
     };
   }
 
-  console.log(`✓ ${moviesData.length} clásicos de Alfred Hitchcock en cartelera.`);
+  console.log(
+    `✓ ${moviesData.length} clàssics d'Alfred Hitchcock a la cartellera.`
+  );
   return movies;
 }
 
 async function seedProducts() {
   const productsData = [
     {
-      name: "Bolsa única palomitas",
+      name: "Bossa única crispetes",
       slug: "bolsa-unica-palomitas",
       category: ProductCategory.POPCORN,
-      description: "Bolsa individual de palomitas recién hechas al punto de sal.",
+      description:
+        "Bossa individual de crispetes acabades de fer al punt de sal.",
       priceCents: 200, // 2,00 €
       stock: 50,
       isAvailable: true,
       sortOrder: 1,
     },
     {
-      name: "Bolsa chuches",
+      name: "Bossa llaminadures",
       slug: "bolsa-chuches",
       category: ProductCategory.CANDY,
-      description: "Surtido individual de gominolas y golosinas variadas.",
+      description: "Assortiment individual de llaminadures variades.",
       priceCents: 200, // 2,00 €
       stock: 40,
       isAvailable: true,
       sortOrder: 2,
     },
     {
-      name: "Snack pequeño",
+      name: "Snack petit",
       slug: "snack-pequeno",
       category: ProductCategory.SNACK,
-      description: "Bolsa individual de patatas o snack salado formato pequeño.",
+      description: "Bossa individual de patates o snack salat format petit.",
       priceCents: 100, // 1,00 €
       stock: 45,
       isAvailable: true,
       sortOrder: 3,
     },
     {
-      name: "Botella de agua",
+      name: "Ampolla d'aigua",
       slug: "botella-de-agua",
       category: ProductCategory.DRINK,
-      description: "Botella de agua mineral natural fría (500 ml).",
+      description: "Ampolla d'aigua mineral natural freda (500 ml).",
       priceCents: 200, // 2,00 €
       stock: 60,
       isAvailable: true,
       sortOrder: 4,
     },
     {
-      name: "Refresco (Cola / Limón / Naranja)",
+      name: "Refresc (Cola / Llimona / Taronja)",
       slug: "refresco",
       category: ProductCategory.DRINK,
-      description: "Refresco individual frío a elegir al recoger en barra.",
+      description: "Refresc individual fred a escollir en recollir a la barra.",
       priceCents: 250, // 2,50 €
       stock: 55,
       isAvailable: true,
       sortOrder: 5,
     },
     {
-      name: "Cerveza",
+      name: "Cervesa",
       slug: "cerveza",
       category: ProductCategory.DRINK,
-      description: "Cerveza fría individual (33 cl).",
+      description: "Cervesa freda individual (33 cl).",
       priceCents: 300, // 3,00 €
       stock: 35,
       isAvailable: true,
@@ -268,7 +261,7 @@ async function seedProducts() {
     });
   }
 
-  console.log(`✓ ${productsData.length} productos reales de bar configurados.`);
+  console.log(`✓ ${productsData.length} productes reals de bar configurats.`);
 }
 
 async function seedSessions(
@@ -276,14 +269,16 @@ async function seedSessions(
 ) {
   const existingSessions = await prisma.session.count();
   if (existingSessions > 0) {
-    console.log(`• Ya existen ${existingSessions} sesiones; se omite duplicación.`);
+    console.log(
+      `• Ja existeixen ${existingSessions} sessions; s'omet la duplicació.`
+    );
     return;
   }
 
-  const friday = getAnchorFriday(new Date());
+  const { thisWeekStart } = getCinemaWeekBounds(new Date());
 
   const schedulePlan: Array<{
-    dayOffset: number;
+    dayOffset: number; // 0..6 Aquesta setmana (Dv..Dj), 7..13 Setmana vinent
     hour: number;
     minute: number;
     movieSlug: string;
@@ -292,15 +287,15 @@ async function seedSessions(
     format: string;
     notes?: string;
   }> = [
-    // VIERNES (Entrada General 8 €)
+    // === AQUESTA SETMANA (Vertigen + La finestra indiscreta + Psicosi) ===
     {
-      dayOffset: 0,
+      dayOffset: 0, // Divendres
       hour: 17,
       minute: 30,
-      movieSlug: "la-soga",
+      movieSlug: "la-ventana-indiscreta",
       tariffType: TariffType.GENERAL,
       sessionKind: SessionKind.REGULAR,
-      format: "2D Castellano",
+      format: "2D Català (Subt.)",
     },
     {
       dayOffset: 0,
@@ -309,7 +304,7 @@ async function seedSessions(
       movieSlug: "vertigo-de-entre-los-muertos",
       tariffType: TariffType.GENERAL,
       sessionKind: SessionKind.REGULAR,
-      format: "2D VOSE (Inglés)",
+      format: "2D VOSE (Anglès)",
     },
     {
       dayOffset: 0,
@@ -318,19 +313,18 @@ async function seedSessions(
       movieSlug: "psicosis",
       tariffType: TariffType.GENERAL,
       sessionKind: SessionKind.LATE_NIGHT,
-      format: "2D VOSE (Inglés)",
-      notes: "Sesión golfa de viernes",
+      format: "2D VOSE (Anglès)",
+      notes: "Sessió golfa de divendres",
     },
-    // SÁBADO (Entrada General 8 €)
     {
-      dayOffset: 1,
+      dayOffset: 1, // Dissabte
       hour: 12,
       minute: 0,
       movieSlug: "la-ventana-indiscreta",
       tariffType: TariffType.GENERAL,
       sessionKind: SessionKind.MATINEE,
-      format: "2D Castellano",
-      notes: "Matinal clásico de sábado",
+      format: "2D Castellà",
+      notes: "Matinal clàssic de dissabte",
     },
     {
       dayOffset: 1,
@@ -348,7 +342,7 @@ async function seedSessions(
       movieSlug: "vertigo-de-entre-los-muertos",
       tariffType: TariffType.GENERAL,
       sessionKind: SessionKind.REGULAR,
-      format: "2D Castellano",
+      format: "2D Castellà",
     },
     {
       dayOffset: 1,
@@ -357,47 +351,36 @@ async function seedSessions(
       movieSlug: "psicosis",
       tariffType: TariffType.GENERAL,
       sessionKind: SessionKind.LATE_NIGHT,
-      format: "2D VOSE (Inglés)",
-      notes: "Sesión golfa de sábado",
+      format: "2D VOSE (Anglès)",
+      notes: "Sessió golfa de dissabte",
     },
-    // DOMINGO (Entrada General 8 €)
     {
-      dayOffset: 2,
+      dayOffset: 2, // Diumenge
       hour: 17,
-      minute: 0,
-      movieSlug: "la-soga",
-      tariffType: TariffType.GENERAL,
-      sessionKind: SessionKind.REGULAR,
-      format: "2D Castellano",
-    },
-    {
-      dayOffset: 2,
-      hour: 19,
-      minute: 15,
+      minute: 30,
       movieSlug: "la-ventana-indiscreta",
       tariffType: TariffType.GENERAL,
       sessionKind: SessionKind.REGULAR,
-      format: "2D VOSE (Inglés)",
+      format: "2D VOSE (Anglès)",
     },
     {
       dayOffset: 2,
-      hour: 21,
-      minute: 45,
+      hour: 20,
+      minute: 0,
       movieSlug: "vertigo-de-entre-los-muertos",
       tariffType: TariffType.GENERAL,
       sessionKind: SessionKind.REGULAR,
-      format: "2D Castellano",
+      format: "2D Castellà",
     },
-    // LUNES (Día del Espectador 5 €)
     {
-      dayOffset: 3,
+      dayOffset: 3, // Dilluns (Dia de l'Espectador)
       hour: 18,
       minute: 0,
       movieSlug: "la-ventana-indiscreta",
       tariffType: TariffType.SPECTATOR_DAY,
       sessionKind: SessionKind.REGULAR,
-      format: "2D Castellano",
-      notes: "Día del Espectador",
+      format: "2D Català (Subt.)",
+      notes: "Dia de l'Espectador",
     },
     {
       dayOffset: 3,
@@ -406,19 +389,75 @@ async function seedSessions(
       movieSlug: "psicosis",
       tariffType: TariffType.SPECTATOR_DAY,
       sessionKind: SessionKind.REGULAR,
-      format: "2D VOSE (Inglés)",
-      notes: "Día del Espectador",
+      format: "2D VOSE (Anglès)",
+      notes: "Dia de l'Espectador",
     },
-    // MIÉRCOLES (Sesión Especial 10 €)
     {
-      dayOffset: 5,
+      dayOffset: 5, // Dimecres (Sessió Especial 10 €)
       hour: 19,
       minute: 30,
       movieSlug: "vertigo-de-entre-los-muertos",
       tariffType: TariffType.SPECIAL,
       sessionKind: SessionKind.EXTRAORDINARY,
-      format: "2D VOSE + Coloquio",
-      notes: "Sesión especial Hitchcock restaurada en 4K con coloquio",
+      format: "2D VOSE + Col·loqui",
+      notes: "Sessió especial Hitchcock restaurada en 4K amb col·loqui",
+    },
+
+    // === SETMANA VINENT (La soga + Psicosi) ===
+    {
+      dayOffset: 7, // Divendres següent
+      hour: 18,
+      minute: 0,
+      movieSlug: "la-soga",
+      tariffType: TariffType.GENERAL,
+      sessionKind: SessionKind.REGULAR,
+      format: "2D Català (Subt.)",
+    },
+    {
+      dayOffset: 7,
+      hour: 20,
+      minute: 30,
+      movieSlug: "psicosis",
+      tariffType: TariffType.GENERAL,
+      sessionKind: SessionKind.REGULAR,
+      format: "2D VOSE (Anglès)",
+    },
+    {
+      dayOffset: 8, // Dissabte següent
+      hour: 18,
+      minute: 0,
+      movieSlug: "la-soga",
+      tariffType: TariffType.GENERAL,
+      sessionKind: SessionKind.REGULAR,
+      format: "2D Castellà",
+    },
+    {
+      dayOffset: 8,
+      hour: 20,
+      minute: 30,
+      movieSlug: "psicosis",
+      tariffType: TariffType.GENERAL,
+      sessionKind: SessionKind.REGULAR,
+      format: "2D VOSE (Anglès)",
+    },
+    {
+      dayOffset: 9, // Diumenge següent
+      hour: 19,
+      minute: 0,
+      movieSlug: "la-soga",
+      tariffType: TariffType.GENERAL,
+      sessionKind: SessionKind.REGULAR,
+      format: "2D VOSE (Anglès)",
+    },
+    {
+      dayOffset: 10, // Dilluns següent
+      hour: 19,
+      minute: 30,
+      movieSlug: "la-soga",
+      tariffType: TariffType.SPECTATOR_DAY,
+      sessionKind: SessionKind.REGULAR,
+      format: "2D Català (Subt.)",
+      notes: "Dia de l'Espectador",
     },
   ];
 
@@ -430,8 +469,15 @@ async function seedSessions(
       throw new Error(`Movie slug not found in seed: ${item.movieSlug}`);
     }
 
-    const startsAt = addDaysAtTime(friday, item.dayOffset, item.hour, item.minute);
-    const endsAt = new Date(startsAt.getTime() + movie.durationMinutes * 60_000);
+    const startsAt = addDaysAtTime(
+      thisWeekStart,
+      item.dayOffset,
+      item.hour,
+      item.minute
+    );
+    const endsAt = new Date(
+      startsAt.getTime() + movie.durationMinutes * 60_000
+    );
 
     const session = await prisma.session.create({
       data: {
@@ -449,7 +495,9 @@ async function seedSessions(
     createdSessions.push({ id: session.id, priceCents: session.priceCents });
   }
 
-  console.log(`✓ ${createdSessions.length} sesiones programadas (V–L + sesión especial 10 €).`);
+  console.log(
+    `✓ ${createdSessions.length} sessions programades (aquesta setmana + setmana vinent).`
+  );
 
   const demoBookingsSpec = [
     {
@@ -466,8 +514,8 @@ async function seedSessions(
     {
       session: createdSessions[0],
       code: "ALH-TAQ-0002",
-      name: "Venta en Taquilla",
-      email: "taquilla@cinealhambra.local",
+      name: "Venda a Taquilla",
+      email: "taquilla@cinealhambra.com",
       phone: null,
       channel: PaymentChannel.BOX_OFFICE,
       checkedIn: true,
@@ -545,22 +593,22 @@ async function seedSessions(
     }
   }
 
-  console.log("✓ 2 reservas demo creadas (ALH-DEMO-0001 y ALH-TAQ-0002).");
+  console.log("✓ 2 reserves demo creades (ALH-DEMO-0001 i ALH-TAQ-0002).");
 }
 
 async function main() {
-  console.log("🎬 Inicializando base de datos Cine Alhambra (La Garriga)...");
+  console.log("🎬 Inicialitzant base de dades Cine Alhambra (La Garriga)...");
   await seedSettings();
   await seedSeats();
   const movies = await seedMovies();
   await seedProducts();
   await seedSessions(movies);
-  console.log("✅ Seed completado correctamente.");
+  console.log("✅ Seed completat correctament.");
 }
 
 main()
   .catch((error) => {
-    console.error("❌ Error en prisma/seed.ts:", error);
+    console.error("❌ Error a prisma/seed.ts:", error);
     process.exit(1);
   })
   .finally(async () => {
