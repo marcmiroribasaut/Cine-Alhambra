@@ -55,6 +55,12 @@ enum PaymentChannel {
   BOX_OFFICE
 }
 
+enum PaymentMethod {
+  CARD
+  BIZUM
+  BOX_OFFICE
+}
+
 enum BookingItemType {
   TICKET
   PRODUCT
@@ -172,6 +178,7 @@ model Booking {
   customerPhone        String?
   status               BookingStatus  @default(CONFIRMED)
   paymentChannel       PaymentChannel @default(ONLINE)
+  paymentMethod        PaymentMethod  @default(CARD)
   checkedInAt          DateTime?
   ticketsSubtotalCents Int
   barSubtotalCents     Int           @default(0)

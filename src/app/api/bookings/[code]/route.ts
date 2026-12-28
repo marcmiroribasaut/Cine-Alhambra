@@ -46,6 +46,7 @@ export async function GET(
         sessionId: booking.sessionId,
         status: booking.status,
         paymentChannel: booking.paymentChannel,
+        paymentMethod: booking.paymentMethod,
         checkedInAt: booking.checkedInAt,
         ticketsSubtotalCents: booking.ticketsSubtotalCents,
         barSubtotalCents: booking.barSubtotalCents,

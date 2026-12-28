@@ -3,6 +3,7 @@ import {
   BookingItemType,
   BookingStatus,
   PaymentChannel,
+  PaymentMethod,
   Prisma,
 } from "@prisma/client";
 import { isAdminAuthenticated, requireAdminApi } from "@/lib/admin-auth";
@@ -11,6 +12,7 @@ import {
   purgeExpiredLocks,
   withSqliteRetry,
 } from "@/lib/cinema-service";
+import { processBookingPayment } from "@/lib/payment";
 import { prisma } from "@/lib/prisma";
 
 class BookingError extends Error {
@@ -88,10 +90,24 @@ export async function POST(request: NextRequest) {
       const isAdmin = await isAdminAuthenticated();
       if (!isAdmin) {
         return NextResponse.json(
-          { error: "Solo el administrador puede emitir ventas en taquilla." },
+          { error: "Només l'administrador pot emetre vendes a taquilla." },
           { status: 401 }
         );
       }
+    }
+
+    let paymentMethod: PaymentMethod;
+    if (paymentChannel === "BOX_OFFICE") {
+      paymentMethod = PaymentMethod.BOX_OFFICE;
+    } else if (body.paymentMethod === undefined || body.paymentMethod === "CARD") {
+      paymentMethod = PaymentMethod.CARD;
+    } else if (body.paymentMethod === "BIZUM") {
+      paymentMethod = PaymentMethod.BIZUM;
+    } else {
+      return NextResponse.json(
+        { error: "Mètode de pagament no vàlid (CARD o BIZUM)." },
+        { status: 400 }
+      );
     }
 
     const customerName =
@@ -295,6 +311,20 @@ export async function POST(request: NextRequest) {
       );
       const totalCents = ticketsSubtotalCents + barSubtotalCents;
 
+      const paymentResult = await processBookingPayment({
+        amountCents: totalCents,
+        method: paymentMethod,
+        customerEmail,
+        sessionId: session.id,
+      });
+
+      if (!paymentResult.approved) {
+        throw new BookingError(
+          paymentResult.errorMessage ?? "No s'ha pogut processar el pagament.",
+          402
+        );
+      }
+
       const bookingCode = generateBookingCode();
 
       const created = await tx.booking.create({
@@ -306,6 +336,7 @@ export async function POST(request: NextRequest) {
           customerPhone,
           status: BookingStatus.CONFIRMED,
           paymentChannel,
+          paymentMethod,
           checkedInAt: paymentChannel === "BOX_OFFICE" ? now : null,
           ticketsSubtotalCents,
           barSubtotalCents,

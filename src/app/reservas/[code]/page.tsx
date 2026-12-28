@@ -15,6 +15,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { QrCodeSvg } from "@/components/QrCodeSvg";
 import { TicketPrintButton } from "@/components/TicketPrintButton";
+import { PAYMENT_METHOD_LABELS } from "@/lib/payment";
 import { formatCentsEUR, TARIFF_LABELS } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 
@@ -138,12 +139,10 @@ export default async function BookingTicketPage(props: {
                 </div>
                 <div>
                   <p className="text-[11px] uppercase tracking-wider text-stone-500">
-                    Canal d&apos;emissió
+                    Mètode de pagament
                   </p>
                   <p className="text-stone-300 print:text-zinc-700">
-                    {booking.paymentChannel === "BOX_OFFICE"
-                      ? "Taquilla Física"
-                      : "Compra Web Online"}
+                    {PAYMENT_METHOD_LABELS[booking.paymentMethod]}
                   </p>
                 </div>
                 <div>

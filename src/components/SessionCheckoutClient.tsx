@@ -325,6 +325,7 @@ export function SessionCheckoutClient({
           customerEmail: customerEmail.trim(),
           customerPhone: customerPhone.trim() || null,
           paymentChannel: "ONLINE",
+          paymentMethod,
           products: barItemsList.map((item) => ({
             productId: item.product.id,
             quantity: item.quantity,
@@ -653,8 +654,16 @@ export function SessionCheckoutClient({
               </div>
 
               <div className="space-y-3 border-t border-stone-800 pt-4">
+                <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+                  <span>
+                    Pagament simulat — no es cobra res. Aquest entorn és una
+                    demostració i no processa càrrecs bancaris reals.
+                  </span>
+                </div>
+
                 <p className="text-xs font-medium uppercase tracking-wider text-stone-400">
-                  Mètode de pagament
+                  Mètode de pagament simulat
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[

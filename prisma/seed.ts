@@ -2,6 +2,7 @@ import {
   BookingItemType,
   BookingStatus,
   PaymentChannel,
+  PaymentMethod,
   PrismaClient,
   ProductCategory,
   SeatBlock,
@@ -548,6 +549,10 @@ async function seedSessions(
             customerPhone: demo.phone,
             status: BookingStatus.CONFIRMED,
             paymentChannel: demo.channel,
+            paymentMethod:
+              demo.channel === PaymentChannel.BOX_OFFICE
+                ? PaymentMethod.BOX_OFFICE
+                : PaymentMethod.CARD,
             checkedInAt: demo.checkedIn ? new Date() : null,
             ticketsSubtotalCents: ticketsSubtotal,
             barSubtotalCents: barSubtotal,
