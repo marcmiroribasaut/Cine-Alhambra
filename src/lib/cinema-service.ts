@@ -1,3 +1,4 @@
+import { randomInt } from "crypto";
 import { BookingStatus, Prisma } from "@prisma/client";
 import { CINEMA_CAPACITY, SEAT_LOCK_DURATION_SECONDS } from "@/lib/cinema-layout";
 import { prisma } from "@/lib/prisma";
@@ -204,8 +205,8 @@ export function generateBookingCode(): string {
   let partA = "";
   let partB = "";
   for (let i = 0; i < 4; i++) {
-    partA += chars[Math.floor(Math.random() * chars.length)];
-    partB += chars[Math.floor(Math.random() * chars.length)];
+    partA += chars[randomInt(0, chars.length)];
+    partB += chars[randomInt(0, chars.length)];
   }
   return `ALH-${partA}-${partB}`;
 }

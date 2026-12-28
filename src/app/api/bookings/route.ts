@@ -156,13 +156,14 @@ export async function POST(request: NextRequest) {
 
     const now = new Date();
 
-    const booking = await withSqliteRetry(() =>
-      prisma.$transaction(
-        async (tx) => {
-          const session = await tx.session.findUnique({
-            where: { id: sessionId },
-            include: { movie: true },
-          });
+    const createBookingTx = () =>
+      withSqliteRetry(() =>
+        prisma.$transaction(
+          async (tx) => {
+            const session = await tx.session.findUnique({
+              where: { id: sessionId },
+              include: { movie: true },
+            });
 
           if (!session) {
             throw new BookingError("La sessió seleccionada no existeix.", 404);
@@ -294,15 +295,7 @@ export async function POST(request: NextRequest) {
       );
       const totalCents = ticketsSubtotalCents + barSubtotalCents;
 
-      let bookingCode = generateBookingCode();
-      for (let attempt = 0; attempt < 5; attempt++) {
-        const collision = await tx.booking.findUnique({
-          where: { bookingCode },
-          select: { id: true },
-        });
-        if (!collision) break;
-        bookingCode = generateBookingCode();
-      }
+      const bookingCode = generateBookingCode();
 
       const created = await tx.booking.create({
         data: {
@@ -366,10 +359,38 @@ export async function POST(request: NextRequest) {
       }
 
       return created;
-        },
-        { maxWait: 10000, timeout: 10000 }
-      )
-    );
+          },
+          { maxWait: 10000, timeout: 10000 }
+        )
+      );
+
+    let booking;
+    const MAX_CODE_RETRIES = 3;
+    for (let attempt = 0; attempt < MAX_CODE_RETRIES; attempt++) {
+      try {
+        booking = await createBookingTx();
+        break;
+      } catch (txError) {
+        const isBookingCodeCollision =
+          txError instanceof Prisma.PrismaClientKnownRequestError &&
+          txError.code === "P2002" &&
+          Array.isArray(txError.meta?.target) &&
+          txError.meta.target.includes("bookingCode");
+
+        if (!isBookingCodeCollision) {
+          throw txError;
+        }
+        if (attempt === MAX_CODE_RETRIES - 1) {
+          return NextResponse.json(
+            {
+              error:
+                "No s'ha pogut generar un codi de reserva únic. Torna-ho a provar.",
+            },
+            { status: 503 }
+          );
+        }
+      }
+    }
 
     return NextResponse.json({ booking }, { status: 201 });
   } catch (error) {
@@ -381,13 +402,16 @@ export async function POST(request: NextRequest) {
       error.code === "P2002"
     ) {
       return NextResponse.json(
-        { error: "Conflicto de concurrencia al confirmar localidades. Inténtalo de nuevo." },
+        {
+          error:
+            "Conflicte de concurrència en confirmar les localitats. Torna-ho a provar.",
+        },
         { status: 409 }
       );
     }
     console.error("POST /api/bookings error:", error);
     return NextResponse.json(
-      { error: "Error inesperado al procesar la reserva." },
+      { error: "Error inesperat en processar la reserva." },
       { status: 500 }
     );
   }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BookingItemType, BookingStatus } from "@prisma/client";
-import { requireAdminApi } from "@/lib/admin-auth";
+import { isAdminAuthenticated, requireAdminApi } from "@/lib/admin-auth";
 import { isSameCalendarDay } from "@/lib/cinema-service";
 import { prisma } from "@/lib/prisma";
 
@@ -28,16 +28,38 @@ export async function GET(
 
     if (!booking) {
       return NextResponse.json(
-        { error: "Localizador no encontrado." },
+        { error: "Localitzador no trobat." },
         { status: 404 }
       );
     }
 
-    return NextResponse.json({ booking });
+    const isAdmin = await isAdminAuthenticated();
+    if (isAdmin) {
+      return NextResponse.json({ booking });
+    }
+
+    // Vista pública: no exposem dades personals del client (nom, email, telèfon)
+    return NextResponse.json({
+      booking: {
+        id: booking.id,
+        bookingCode: booking.bookingCode,
+        sessionId: booking.sessionId,
+        status: booking.status,
+        paymentChannel: booking.paymentChannel,
+        checkedInAt: booking.checkedInAt,
+        ticketsSubtotalCents: booking.ticketsSubtotalCents,
+        barSubtotalCents: booking.barSubtotalCents,
+        totalCents: booking.totalCents,
+        createdAt: booking.createdAt,
+        updatedAt: booking.updatedAt,
+        session: booking.session,
+        items: booking.items,
+      },
+    });
   } catch (error) {
     console.error("GET /api/bookings/[code] error:", error);
     return NextResponse.json(
-      { error: "No se pudo consultar la reserva." },
+      { error: "No s'ha pogut consultar la reserva." },
       { status: 500 }
     );
   }

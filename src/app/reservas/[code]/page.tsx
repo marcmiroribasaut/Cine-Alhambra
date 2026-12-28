@@ -117,14 +117,14 @@ export default async function BookingTicketPage(props: {
             </div>
 
             <div className="space-y-5">
-              {/* Dades del comprador */}
+              {/* Dades de l'entrada (sense dades personals públiques) */}
               <div className="grid gap-3 rounded-2xl border border-stone-800/80 bg-[#0c0908]/60 p-4 text-sm sm:grid-cols-2 print:border-zinc-300 print:bg-zinc-50">
                 <div>
                   <p className="text-[11px] uppercase tracking-wider text-stone-500">
-                    Titular
+                    Codi d&apos;entrada
                   </p>
-                  <p className="font-medium text-white print:text-black">
-                    {booking.customerName}
+                  <p className="font-mono font-semibold text-white print:text-black">
+                    {booking.bookingCode}
                   </p>
                 </div>
                 <div>

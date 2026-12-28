@@ -5,15 +5,39 @@ import { NextResponse } from "next/server";
 export const ADMIN_COOKIE_NAME = "alhambra_admin_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
+export function assertAdminEnvConfig(
+  env: NodeJS.ProcessEnv = process.env
+): { password: string; secret: string } {
+  const password = env.ADMIN_PASSWORD?.trim() ?? "";
+  const secret = env.ADMIN_AUTH_SECRET?.trim() ?? "";
+
+  if (env.NODE_ENV === "production") {
+    if (!password || !secret) {
+      throw new Error(
+        "Configuració de seguretat incompleta: ADMIN_PASSWORD i ADMIN_AUTH_SECRET són obligatoris quan NODE_ENV=production."
+      );
+    }
+    return { password, secret };
+  }
+
+  // Només en desenvolupament / test es permeten els valors d'exemple de .env.example
+  return {
+    password: password || "alhambra2026",
+    secret: secret || "replace-with-random-secret-key",
+  };
+}
+
+// Validació en arrencar el mòdul en producció
+if (process.env.NODE_ENV === "production") {
+  assertAdminEnvConfig();
+}
+
 function getSecret(): string {
-  return (
-    process.env.ADMIN_AUTH_SECRET ||
-    "cine-alhambra-la-garriga-dev-secret-change-me"
-  );
+  return assertAdminEnvConfig().secret;
 }
 
 function getConfiguredPassword(): string {
-  return process.env.ADMIN_PASSWORD || "alhambra2026";
+  return assertAdminEnvConfig().password;
 }
 
 function signPayload(payloadB64: string): string {
@@ -40,7 +64,9 @@ export function createAdminSessionToken(): string {
   return `${payloadB64}.${signature}`;
 }
 
-export function verifyAdminSessionToken(token: string | undefined | null): boolean {
+export function verifyAdminSessionToken(
+  token: string | undefined | null
+): boolean {
   if (!token) return false;
   const parts = token.split(".");
   if (parts.length !== 2) return false;
