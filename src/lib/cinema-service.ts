@@ -165,6 +165,40 @@ export async function findOverlappingSession(
   });
 }
 
+export function isSameCalendarDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+export async function withSqliteRetry<T>(
+  operation: () => Promise<T>,
+  maxAttempts = 4
+): Promise<T> {
+  let attempt = 0;
+  while (true) {
+    try {
+      return await operation();
+    } catch (error) {
+      attempt++;
+      const isTransientSqlite =
+        (error instanceof Prisma.PrismaClientKnownRequestError &&
+          (error.code === "P2034" || error.code === "P1008")) ||
+        (error instanceof Error &&
+          /database is locked|SQLITE_BUSY/i.test(error.message));
+
+      if (!isTransientSqlite || attempt >= maxAttempts) {
+        throw error;
+      }
+
+      const backoffMs = 25 * attempt + Math.floor(Math.random() * 25);
+      await new Promise((resolve) => setTimeout(resolve, backoffMs));
+    }
+  }
+}
+
 export function generateBookingCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let partA = "";

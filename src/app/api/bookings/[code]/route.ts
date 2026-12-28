@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BookingItemType, BookingStatus } from "@prisma/client";
 import { requireAdminApi } from "@/lib/admin-auth";
+import { isSameCalendarDay } from "@/lib/cinema-service";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(
@@ -61,9 +62,13 @@ export async function PATCH(
       );
     }
 
+    const upperCode = code.toUpperCase();
     const booking = await prisma.booking.findUnique({
-      where: { bookingCode: code.toUpperCase() },
-      include: { items: true },
+      where: { bookingCode: upperCode },
+      include: {
+        items: true,
+        session: { select: { startsAt: true } },
+      },
     });
 
     if (!booking) {
@@ -76,23 +81,42 @@ export async function PATCH(
     if (action === "CHECK_IN") {
       if (booking.status === BookingStatus.CANCELLED) {
         return NextResponse.json(
-          { error: "Esta entrada fue cancelada y no permite el acceso." },
+          { error: "Aquesta entrada va ser anul·lada i no permet l'accés." },
           { status: 409 }
         );
       }
-      if (booking.checkedInAt) {
+
+      if (!isSameCalendarDay(booking.session.startsAt, new Date())) {
         return NextResponse.json(
           {
-            error: "Esta entrada ya fue validada anteriormente en puerta.",
+            error:
+              "Aquesta entrada correspon a una sessió d'un altre dia i no es pot validar avui.",
+          },
+          { status: 409 }
+        );
+      }
+
+      const atomicCheckIn = await prisma.booking.updateMany({
+        where: {
+          id: booking.id,
+          status: BookingStatus.CONFIRMED,
+          checkedInAt: null,
+        },
+        data: { checkedInAt: new Date() },
+      });
+
+      if (atomicCheckIn.count === 0) {
+        return NextResponse.json(
+          {
+            error: "Aquesta entrada ja va ser validada anteriorment a la porta.",
             booking,
           },
           { status: 409 }
         );
       }
 
-      const updated = await prisma.booking.update({
+      const updated = await prisma.booking.findUniqueOrThrow({
         where: { id: booking.id },
-        data: { checkedInAt: new Date() },
         include: {
           session: { include: { movie: true } },
           items: { include: { seat: true, product: true } },

@@ -6,7 +6,11 @@ import {
   Prisma,
 } from "@prisma/client";
 import { isAdminAuthenticated, requireAdminApi } from "@/lib/admin-auth";
-import { generateBookingCode, purgeExpiredLocks } from "@/lib/cinema-service";
+import {
+  generateBookingCode,
+  purgeExpiredLocks,
+  withSqliteRetry,
+} from "@/lib/cinema-service";
 import { prisma } from "@/lib/prisma";
 
 class BookingError extends Error {
@@ -152,15 +156,31 @@ export async function POST(request: NextRequest) {
 
     const now = new Date();
 
-    const booking = await prisma.$transaction(async (tx) => {
-      const session = await tx.session.findUnique({
-        where: { id: sessionId },
-        include: { movie: true },
-      });
+    const booking = await withSqliteRetry(() =>
+      prisma.$transaction(
+        async (tx) => {
+          const session = await tx.session.findUnique({
+            where: { id: sessionId },
+            include: { movie: true },
+          });
 
-      if (!session || !session.isActive) {
-        throw new BookingError("La sessió seleccionada no està activa.", 404);
-      }
+          if (!session) {
+            throw new BookingError("La sessió seleccionada no existeix.", 404);
+          }
+
+          if (!session.isActive) {
+            throw new BookingError(
+              "La sessió seleccionada no està activa.",
+              409
+            );
+          }
+
+          if (session.startsAt <= now) {
+            throw new BookingError(
+              "Aquesta sessió ja ha començat i no admet noves reserves.",
+              409
+            );
+          }
 
       // Purgar bloqueos expirados
       await purgeExpiredLocks(tx, sessionId);
@@ -346,7 +366,10 @@ export async function POST(request: NextRequest) {
       }
 
       return created;
-    });
+        },
+        { maxWait: 10000, timeout: 10000 }
+      )
+    );
 
     return NextResponse.json({ booking }, { status: 201 });
   } catch (error) {

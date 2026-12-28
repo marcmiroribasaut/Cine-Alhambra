@@ -319,4 +319,87 @@ describe("Integración taquilla, concurrencia y stock (SQLite test.db)", () => {
     );
     expect(bookRes.status).toBe(201);
   });
+
+  it("g) Rechaza con 409 bloqueos y reservas para sesiones que ya han empezado", async () => {
+    const movie = await prisma.movie.findFirstOrThrow();
+    const pastStart = new Date(Date.now() - 30 * 60_000);
+    const pastSession = await prisma.session.create({
+      data: {
+        movieId: movie.id,
+        startsAt: pastStart,
+        endsAt: new Date(pastStart.getTime() + movie.durationMinutes * 60_000),
+        tariffType: "GENERAL",
+        priceCents: 800,
+        sessionKind: "REGULAR",
+        format: "2D Català (Subt.)",
+        isActive: true,
+      },
+    });
+
+    const seat = seats[9]!;
+    const lockRes = await locksPost(
+      jsonRequest("http://localhost/api/locks", "POST", {
+        sessionId: pastSession.id,
+        seatIds: [seat.id],
+        lockToken: "past-session-token",
+      })
+    );
+    expect(lockRes.status).toBe(409);
+
+    const bookRes = await bookingsPost(
+      jsonRequest("http://localhost/api/bookings", "POST", {
+        sessionId: pastSession.id,
+        lockToken: "past-session-token",
+        seatIds: [seat.id],
+        customerName: "Tard",
+        customerEmail: "tard@example.com",
+        paymentChannel: "ONLINE",
+        products: [],
+      })
+    );
+    expect(bookRes.status).toBe(409);
+  });
+
+  it("h) Rechaza con 409 el check-in de una entrada cuya sesión no es de hoy", async () => {
+    const seat = seats[10]!;
+    const token = "future-checkin-token";
+
+    const lockRes = await locksPost(
+      jsonRequest("http://localhost/api/locks", "POST", {
+        sessionId: futureSessionId,
+        seatIds: [seat.id],
+        lockToken: token,
+      })
+    );
+    expect(lockRes.status).toBe(201);
+
+    const bookRes = await bookingsPost(
+      jsonRequest("http://localhost/api/bookings", "POST", {
+        sessionId: futureSessionId,
+        lockToken: token,
+        seatIds: [seat.id],
+        customerName: "Sessió Futura",
+        customerEmail: "futura@example.com",
+        paymentChannel: "ONLINE",
+        products: [],
+      })
+    );
+    expect(bookRes.status).toBe(201);
+    const { booking } = (await bookRes.json()) as {
+      booking: { bookingCode: string };
+    };
+
+    globalThis.__vitestIsAdmin = true;
+    try {
+      const checkRes = await bookingPatch(
+        jsonRequest(`http://localhost/api/bookings/${booking.bookingCode}`, "PATCH", {
+          action: "CHECK_IN",
+        }),
+        { params: Promise.resolve({ code: booking.bookingCode }) }
+      );
+      expect(checkRes.status).toBe(409);
+    } finally {
+      globalThis.__vitestIsAdmin = false;
+    }
+  });
 });
