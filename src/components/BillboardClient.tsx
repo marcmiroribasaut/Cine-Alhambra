@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock, Film, Sparkles } from "lucide-react";
 import { formatCentsEUR } from "@/lib/pricing";
@@ -58,10 +59,12 @@ export function BillboardClient({
     <div className="space-y-10">
       {/* Portada amb foto real de la sala del Cine Alhambra */}
       <section className="relative overflow-hidden rounded-3xl border border-orange-500/30 shadow-[0_20px_60px_rgba(0,0,0,0.65)]">
-        <img
+        <Image
           src="/images/alhambra-sala.jpg"
           alt="Sala històrica del Cine Alhambra a La Garriga"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          fill
+          priority
+          className="object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0c0908]/95 via-[#0c0908]/75 to-[#291005]/55" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0c0908] via-transparent to-black/30" />
@@ -187,10 +190,11 @@ export function BillboardClient({
                   href={`/pelicules/${movie.slug}?setmana=${activeWeek}`}
                   className="relative aspect-[2/3] w-full shrink-0 overflow-hidden bg-stone-950 sm:w-44"
                 >
-                  <img
+                  <Image
                     src={movie.posterUrl}
                     alt={`Pòster de ${movie.title}`}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                   <span className="absolute left-3 top-3 rounded-lg bg-[#ff4d00] px-2.5 py-0.5 font-mono text-xs font-bold text-white shadow">
                     {movie.rating}

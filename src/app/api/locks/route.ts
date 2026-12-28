@@ -178,7 +178,7 @@ export async function POST(request: NextRequest) {
     }
     console.error("POST /api/locks error:", error);
     return NextResponse.json(
-      { error: "No se pudieron bloquear las localidades. Inténtalo de nuevo." },
+      { error: "No s'han pogut bloquejar les localitats. Torna-ho a provar." },
       { status: 500 }
     );
   }
@@ -207,7 +207,7 @@ export async function DELETE(request: NextRequest) {
   } catch (error) {
     console.error("DELETE /api/locks error:", error);
     return NextResponse.json(
-      { error: "No se pudo liberar el bloqueo." },
+      { error: "No s'ha pogut alliberar el bloqueig." },
       { status: 500 }
     );
   }

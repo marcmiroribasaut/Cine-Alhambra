@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Lock, Mail, MapPin, Smartphone } from "lucide-react";
 
@@ -8,9 +9,11 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
           {/* Columna 1: Logo i història */}
           <div className="space-y-4">
-            <img
+            <Image
               src="/images/alhambra-logo.png"
               alt="Cine Alhambra · La Garriga - Des de 1913"
+              width={200}
+              height={38}
               className="h-9 w-auto object-contain brightness-0 invert"
             />
             <p className="max-w-md text-sm leading-relaxed text-stone-300">

@@ -17,7 +17,7 @@ export async function GET(
     const data = await getSessionSeatMap(id, lockToken);
     if (!data) {
       return NextResponse.json(
-        { error: "Sesión no encontrada." },
+        { error: "Sessió no trobada." },
         { status: 404 }
       );
     }
@@ -42,7 +42,7 @@ export async function GET(
   } catch (error) {
     console.error("GET /api/sessions/[id] error:", error);
     return NextResponse.json(
-      { error: "No se pudo cargar el mapa de la sesión." },
+      { error: "No s'ha pogut carregar el mapa de la sessió." },
       { status: 500 }
     );
   }
@@ -106,7 +106,7 @@ export async function PATCH(
   } catch (error) {
     console.error("PATCH /api/sessions/[id] error:", error);
     return NextResponse.json(
-      { error: "No se pudo actualizar la sesión." },
+      { error: "No s'ha pogut actualitzar la sessió." },
       { status: 500 }
     );
   }
@@ -133,7 +133,7 @@ export async function DELETE(
       return NextResponse.json({
         archived: true,
         session: updated,
-        message: "La sesión tiene reservas asociadas y se ha desactivado.",
+        message: "La sessió té reserves associades i s'ha desactivat.",
       });
     }
 
@@ -142,7 +142,7 @@ export async function DELETE(
   } catch (error) {
     console.error("DELETE /api/sessions/[id] error:", error);
     return NextResponse.json(
-      { error: "No se pudo eliminar la sesión." },
+      { error: "No s'ha pogut eliminar la sessió." },
       { status: 500 }
     );
   }

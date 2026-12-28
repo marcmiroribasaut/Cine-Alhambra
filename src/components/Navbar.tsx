@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { QrCode, Ticket } from "lucide-react";
@@ -20,14 +21,18 @@ export function Navbar({ cinemaName = "Cine Alhambra" }: NavbarProps) {
     <header className="sticky top-0 z-40 border-b border-orange-500/20 bg-[#0c0908]/95 backdrop-blur-md print:hidden">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <Link href="/" className="group flex items-center gap-3">
-          <img
+          <Image
             src="/images/alhambra-emblem.jpg"
             alt={`${cinemaName} emblema`}
+            width={40}
+            height={40}
             className="h-10 w-10 rounded-xl border border-orange-500/40 object-cover shadow-md transition-transform group-hover:scale-105"
           />
-          <img
+          <Image
             src="/images/alhambra-logo.png"
             alt="Cine Alhambra · La Garriga - Des de 1913"
+            width={190}
+            height={36}
             className="h-8 w-auto object-contain brightness-0 invert sm:h-9"
           />
         </Link>

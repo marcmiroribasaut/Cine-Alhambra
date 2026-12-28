@@ -21,7 +21,7 @@ export async function GET() {
   } catch (error) {
     console.error("GET /api/settings error:", error);
     return NextResponse.json(
-      { error: "No se pudo cargar la configuración del cine." },
+      { error: "No s'ha pogut carregar la configuració del cinema." },
       { status: 500 }
     );
   }
@@ -47,7 +47,7 @@ export async function PATCH(request: NextRequest) {
       specialPriceCents <= 0
     ) {
       return NextResponse.json(
-        { error: "Todos los precios de tarifa deben ser mayores que 0 €." },
+        { error: "Tots els preus de tarifa han de ser superiors a 0 €." },
         { status: 400 }
       );
     }
@@ -115,7 +115,7 @@ export async function PATCH(request: NextRequest) {
   } catch (error) {
     console.error("PATCH /api/settings error:", error);
     return NextResponse.json(
-      { error: "No se pudieron guardar los precios." },
+      { error: "No s'han pogut desar els preus." },
       { status: 500 }
     );
   }

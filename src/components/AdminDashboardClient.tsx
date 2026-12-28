@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -1247,9 +1248,11 @@ export function AdminDashboardClient() {
                 className="min-w-0 flex-1 rounded-xl border border-stone-800 bg-[#0c0908] px-3 py-2 text-sm text-white"
               />
               {moviePosterUrl && (
-                <img
+                <Image
                   src={moviePosterUrl}
                   alt="Vista prèvia pòster"
+                  width={36}
+                  height={48}
                   className="h-12 w-9 shrink-0 rounded border border-stone-700 object-cover"
                 />
               )}
@@ -1290,9 +1293,11 @@ export function AdminDashboardClient() {
                   key={m.id}
                   className="flex gap-3.5 rounded-xl border border-stone-800 bg-[#0c0908]/75 p-3.5"
                 >
-                  <img
+                  <Image
                     src={m.posterUrl}
                     alt={m.title}
+                    width={80}
+                    height={112}
                     className="h-28 w-20 shrink-0 rounded-lg border border-stone-800 object-cover"
                   />
                   <div className="flex flex-1 flex-col justify-between">

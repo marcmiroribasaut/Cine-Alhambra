@@ -80,7 +80,7 @@ export async function PATCH(
 
     if (action !== "CHECK_IN" && action !== "CANCEL") {
       return NextResponse.json(
-        { error: "Acción no válida (usa CHECK_IN o CANCEL)." },
+        { error: "Acció no vàlida (fes servir CHECK_IN o CANCEL)." },
         { status: 400 }
       );
     }
@@ -96,7 +96,7 @@ export async function PATCH(
 
     if (!booking) {
       return NextResponse.json(
-        { error: "Localizador no encontrado." },
+        { error: "Localitzador no trobat." },
         { status: 404 }
       );
     }
@@ -152,7 +152,7 @@ export async function PATCH(
     // CANCEL: liberar butacas y devolver stock del bar
     if (booking.status === BookingStatus.CANCELLED) {
       return NextResponse.json(
-        { error: "La reserva ya estaba cancelada." },
+        { error: "La reserva ja estava anul·lada." },
         { status: 409 }
       );
     }
@@ -164,7 +164,7 @@ export async function PATCH(
             where: { id: item.id },
             data: {
               seatId: null,
-              label: `${item.label} (Liberada)`,
+              label: `${item.label} (Alliberada)`,
             },
           });
         } else if (item.itemType === BookingItemType.PRODUCT && item.productId) {
@@ -189,7 +189,7 @@ export async function PATCH(
   } catch (error) {
     console.error("PATCH /api/bookings/[code] error:", error);
     return NextResponse.json(
-      { error: "Error al actualizar la reserva." },
+      { error: "Error en actualitzar la reserva." },
       { status: 500 }
     );
   }

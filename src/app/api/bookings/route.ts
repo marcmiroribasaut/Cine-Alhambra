@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("GET /api/bookings error:", error);
     return NextResponse.json(
-      { error: "No se pudieron cargar las reservas." },
+      { error: "No s'han pogut carregar les reserves." },
       { status: 500 }
     );
   }
@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
       if (!productId || !Number.isFinite(qty) || qty <= 0) continue;
       if (qty > 20) {
         return NextResponse.json(
-          { error: "Cantidad máxima por artículo de bar: 20 unidades." },
+          { error: "Quantitat màxima per article de bar: 20 unitats." },
           { status: 400 }
         );
       }
@@ -276,7 +276,7 @@ export async function POST(request: NextRequest) {
       for (const [productId, quantity] of productQuantities.entries()) {
         const product = await tx.product.findUnique({ where: { id: productId } });
         if (!product || !product.isAvailable) {
-          throw new BookingError("Producto del bar no disponible.", 400);
+          throw new BookingError("Producte del bar no disponible.", 400);
         }
 
         const updated = await tx.product.updateMany({
@@ -290,7 +290,7 @@ export async function POST(request: NextRequest) {
 
         if (updated.count === 0) {
           throw new BookingError(
-            `Stock insuficiente para "${product.name}" (disponibles: ${product.stock}).`,
+            `Estoc insuficient per a "${product.name}" (disponibles: ${product.stock}).`,
             409
           );
         }
@@ -349,7 +349,7 @@ export async function POST(request: NextRequest) {
                 seatId: seat.id,
                 label:
                   seat.type === "PMR"
-                    ? `Espacio PMR ${seat.code}`
+                    ? `Espai PMR ${seat.code}`
                     : `Butaca ${seat.code}`,
                 quantity: 1,
                 unitPriceCents: session.priceCents,

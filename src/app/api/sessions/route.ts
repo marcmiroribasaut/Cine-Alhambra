@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("GET /api/sessions error:", error);
     return NextResponse.json(
-      { error: "No se pudieron cargar las sesiones." },
+      { error: "No s'han pogut carregar les sessions." },
       { status: 500 }
     );
   }
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
 
     if (!movieId || !startsAtRaw) {
       return NextResponse.json(
-        { error: "La película y la fecha/hora de inicio son obligatorias." },
+        { error: "La pel·lícula i la data/hora d'inici són obligatòries." },
         { status: 400 }
       );
     }
@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
       tariffType !== "SPECIAL"
     ) {
       return NextResponse.json(
-        { error: "Tipo de tarifa no válido." },
+        { error: "Tipus de tarifa no vàlid." },
         { status: 400 }
       );
     }
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
     const startsAt = new Date(startsAtRaw);
     if (Number.isNaN(startsAt.getTime())) {
       return NextResponse.json(
-        { error: "Fecha y hora de inicio no válidas." },
+        { error: "Data i hora d'inici no vàlides." },
         { status: 400 }
       );
     }
@@ -120,7 +120,7 @@ export async function POST(request: NextRequest) {
     const movie = await prisma.movie.findUnique({ where: { id: movieId } });
     if (!movie) {
       return NextResponse.json(
-        { error: "Película no encontrada." },
+        { error: "Pel·lícula no trobada." },
         { status: 404 }
       );
     }
@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
     if (overlap) {
       return NextResponse.json(
         {
-          error: `Conflicto en la sala única: se solapa con "${overlap.movie.title}" (se requiere un margen de 15 min entre pases).`,
+          error: `Conflicte a la sala: es solapa amb "${overlap.movie.title}" (cal un marge de 15 min entre passis).`,
         },
         { status: 409 }
       );
@@ -172,7 +172,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("POST /api/sessions error:", error);
     return NextResponse.json(
-      { error: "Error al programar la sesión." },
+      { error: "Error en programar la sessió." },
       { status: 500 }
     );
   }

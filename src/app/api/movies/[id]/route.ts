@@ -66,7 +66,7 @@ export async function PATCH(
   } catch (error) {
     console.error("PATCH /api/movies/[id] error:", error);
     return NextResponse.json(
-      { error: "No se pudo actualizar la película." },
+      { error: "No s'ha pogut actualitzar la pel·lícula." },
       { status: 500 }
     );
   }
@@ -90,7 +90,7 @@ export async function DELETE(
       return NextResponse.json({
         archived: true,
         movie: archived,
-        message: "La película tiene sesiones asociadas y se ha archivado.",
+        message: "La pel·lícula té sessions associades i s'ha arxivat.",
       });
     }
 
@@ -99,7 +99,7 @@ export async function DELETE(
   } catch (error) {
     console.error("DELETE /api/movies/[id] error:", error);
     return NextResponse.json(
-      { error: "No se pudo eliminar la película." },
+      { error: "No s'ha pogut eliminar la pel·lícula." },
       { status: 500 }
     );
   }

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingStatus } from "@prisma/client";
@@ -146,10 +147,11 @@ export default async function MovieSchedulePage(props: {
         <section className="overflow-hidden rounded-3xl border border-orange-500/25 bg-gradient-to-br from-[#16100d] to-[#110c0a] p-6 sm:p-8">
           <div className="flex flex-col gap-6 md:flex-row">
             <div className="relative aspect-[2/3] w-full shrink-0 overflow-hidden rounded-2xl border border-stone-800 bg-stone-950 md:w-60">
-              <img
+              <Image
                 src={movie.posterUrl}
                 alt={`Pòster de ${movie.title}`}
-                className="h-full w-full object-cover"
+                fill
+                className="object-cover"
               />
               <span className="absolute left-3 top-3 rounded-lg bg-[#ff4d00] px-2.5 py-0.5 font-mono text-xs font-bold text-white shadow">
                 {movie.rating}

@@ -27,7 +27,7 @@ export async function PATCH(
       const current = await prisma.product.findUnique({ where: { id } });
       if (!current) {
         return NextResponse.json(
-          { error: "Producto no encontrado." },
+          { error: "Producte no trobat." },
           { status: 404 }
         );
       }
@@ -66,7 +66,7 @@ export async function PATCH(
   } catch (error) {
     console.error("PATCH /api/products/[id] error:", error);
     return NextResponse.json(
-      { error: "No se pudo actualizar el producto." },
+      { error: "No s'ha pogut actualitzar el producte." },
       { status: 500 }
     );
   }

@@ -121,7 +121,7 @@ export async function GET() {
   } catch (error) {
     console.error("GET /api/admin/stats error:", error);
     return NextResponse.json(
-      { error: "Error al calcular estadísticas." },
+      { error: "Error en calcular les estadístiques." },
       { status: 500 }
     );
   }

@@ -20,7 +20,7 @@ export async function GET() {
   } catch (error) {
     console.error("GET /api/movies error:", error);
     return NextResponse.json(
-      { error: "No se pudieron cargar las películas." },
+      { error: "No s'han pogut carregar les pel·lícules." },
       { status: 500 }
     );
   }
@@ -45,7 +45,10 @@ export async function POST(request: NextRequest) {
 
     if (!title || !synopsis || durationMinutes < 30 || !genre || !director) {
       return NextResponse.json(
-        { error: "Completa título, sinopsis, duración (>=30 min), género y dirección." },
+        {
+          error:
+            "Omple títol, sinopsi, durada (>=30 min), gènere i direcció.",
+        },
         { status: 400 }
       );
     }
@@ -75,7 +78,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("POST /api/movies error:", error);
     return NextResponse.json(
-      { error: "No se pudo crear la película." },
+      { error: "No s'ha pogut crear la pel·lícula." },
       { status: 500 }
     );
   }

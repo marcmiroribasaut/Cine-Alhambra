@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("GET /api/products error:", error);
     return NextResponse.json(
-      { error: "No se pudieron cargar los productos del bar." },
+      { error: "No s'han pogut carregar els productes del bar." },
       { status: 500 }
     );
   }
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
 
     if (!name || priceCents <= 0) {
       return NextResponse.json(
-        { error: "Nombre y precio positivo son obligatorios." },
+        { error: "El nom i un preu positiu són obligatoris." },
         { status: 400 }
       );
     }
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
         name,
         slug,
         category,
-        description: description || "Artículo individual de barra.",
+        description: description || "Article individual de barra.",
         priceCents,
         stock,
         isAvailable: true,
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("POST /api/products error:", error);
     return NextResponse.json(
-      { error: "No se pudo crear el producto." },
+      { error: "No s'ha pogut crear el producte." },
       { status: 500 }
     );
   }

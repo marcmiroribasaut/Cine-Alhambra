@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Loader2, Lock } from "lucide-react";
@@ -43,9 +44,11 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md space-y-6 rounded-3xl border border-orange-500/25 bg-[#16100d] p-6 shadow-2xl sm:p-8">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img
+            <Image
               src="/images/alhambra-emblem.jpg"
               alt="Cine Alhambra"
+              width={44}
+              height={44}
               className="h-11 w-11 rounded-xl border border-orange-500/40 object-cover"
             />
             <div>
